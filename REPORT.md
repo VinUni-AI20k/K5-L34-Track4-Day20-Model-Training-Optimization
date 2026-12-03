@@ -15,33 +15,39 @@
 
 ## 3. Chẩn đoán
 
-> Đường cong nói gì (dán `n20_curves.png`)? Underfit, overfit, chưa hội tụ, LR quá cao, pipeline hỏng? Ví dụ 2–3 ảnh
-> val model sai (lớp nào, vật nhỏ hay lớn, bị che…). Từ đó: 2–3 giả thuyết kiểm được.
+> Đường cong nói gì? Dùng `n20_curves.png` hoặc biểu đồ từ log của framework bạn dùng. Underfit, overfit, chưa hội tụ,
+> LR quá cao, pipeline hỏng? Ví dụ 2–3 ảnh val model sai (lớp nào, vật nhỏ hay lớn, bị che…). Từ đó: 2–3 giả thuyết
+> kiểm được.
 
 ## 4. Thí nghiệm
 
-> Bảng: mỗi dòng một run. Mỗi kỹ thuật đổi **một** thứ so với baseline. Ghi cả kỹ thuật thất bại.
+> Bảng: mỗi dòng một run. Mỗi kỹ thuật đổi **một** thứ so với baseline. Ghi tên metric bạn dùng (ví dụ mAP50-95, accuracy hoặc IoU) và cả kỹ thuật thất bại.
 
-| Run | Thay đổi so với baseline | Giả thuyết kiểm | val mAP50-95 | val recall | Phút | Kết luận |
+| Run | Thay đổi so với baseline | Giả thuyết kiểm | val metric chính | val recall | Phút | Kết luận |
 |---|---|---|---:|---:|---:|---|
 | base_s0 | — | — | | | | |
 | | | | | | | |
 
 ## 5. So sánh công bằng
 
-> Kỹ thuật (hoặc tổ hợp) tốt nhất vs baseline, ≥ 2 seed ghép cặp: dán output `compare.py` (metric chính, và một
-> metric thứ hai như recall để chắc không đổi cái này lấy cái kia). Khoảng [min, max] hoặc CI có cắt 0 không? Bạn
-> tin kết quả đến đâu?
+Baseline: base
+Cấu hình chốt: DoiTenCauHinh
+
+> Hai dòng trên ghi tên cấu hình trước hậu tố `_s<seed>` trong bảng. So sánh baseline và cấu hình chốt trên ít nhất
+> hai seed chung: dán output `compare.py` (metric chính, và một metric thứ hai như recall để chắc không đổi cái này lấy
+> cái kia), hoặc tự tính hiệu từng cặp seed và khoảng của chúng. Khoảng [min, max] hoặc CI có cắt 0 không? Bạn tin
+> kết quả đến đâu?
 
 ## 6. Ngưỡng
 
-> Quy tắc chọn (F1, hay recall ≥ mục tiêu, vì sao), ngưỡng chọn trên val và precision / recall ở ngưỡng đó, so với
-> mặc định 0.25 của thư viện (dán `threshold.png`). Người dùng ở mục 1 nên dùng ngưỡng nào?
+> Nếu metric không có ngưỡng cần hiệu chỉnh, ghi không áp dụng và lý do. Với bài có ngưỡng: quy tắc chọn (F1, hay
+> recall ≥ mục tiêu, vì sao), ngưỡng chọn trên val và precision / recall ở ngưỡng đó, so với mặc định 0.25 của thư
+> viện (dán `threshold.png` hoặc biểu đồ của bạn). Người dùng ở mục 1 nên dùng ngưỡng nào?
 
 ## 7. Test (một lần)
 
-> Model đã chốt + ngưỡng đã chốt → số trên test. Số lần đã chạy test (`runs/TEST_LOG.txt`). Test khác val nhiều
-> không, vì sao?
+> Ghi đúng tên run đã đo (ví dụ `wsd_s0`), ngưỡng đã khóa trên val nếu áp dụng, và số trên test. Ghi số lượt, ví dụ
+> `1 lần`, theo `runs/TEST_LOG.txt`. Test khác val nhiều không, vì sao?
 
 ## 8. Hạn chế và bước tiếp
 

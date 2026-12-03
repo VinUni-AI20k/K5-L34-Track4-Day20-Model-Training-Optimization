@@ -82,12 +82,14 @@
 <pre class="term">$ python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test
 <span class="r">test is for the final model only: add --final</span>
 
-$ python tools/evaluate.py runs/wsd_s0 --data ... --split test --final
+$ python tools/calibrate.py runs/wsd_s0
+$ python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test --final
+P/R tại ngưỡng đã khóa 0.2900. mAP đo trên toàn bộ thứ hạng dự đoán.
 test: mAP50-95 ...  mAP50 ...  P ...  R ...
 $ cat runs/TEST_LOG.txt
-2026-12-10 15:42:07  runs/wsd_s0/weights/best.pt</pre>
+2026-12-10 15:42:07	wsd_s0	threshold=0.29</pre>
       <div class="col"><div class="who">
-        <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>chạy test lần hai vì lần một lỗi đường dẫn; ghi "2 lần, lần 1 lỗi" trong REPORT</span>
+        <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>lần đo lỗi trước khi lưu kết quả, chạy lại; ghi "2 lần, lần 1 lỗi đường dẫn" trong REPORT</span>
         <span class="tag" style="--c:var(--bad);--ct:var(--badt)">trần 50</span><span>thấy test thấp, quay lại tăng <code>hsv_v</code>, đo test lại, báo con số mới</span>
         <span class="tag" style="--c:var(--bad);--ct:var(--badt)">trần 50</span><span>chọn ngưỡng 0.25 "vì trên test recall đẹp nhất"</span>
         <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>test thấp hơn val 0.02; giải thích là val nhỏ và đã bị chọn nhiều lần (winner's curse)</span></div>

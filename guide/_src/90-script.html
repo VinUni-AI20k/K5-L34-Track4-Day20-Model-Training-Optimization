@@ -79,7 +79,10 @@ $("#theme").onclick=toggleTheme;
 $$("pre.term,pre.code").forEach(p=>{if(p.classList.contains("nocopy"))return;
   if(p.classList.contains("code"))p.style.position="relative";
   const b=h(`<button class="copy" type="button">copy</button>`);
-  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>/^\$ |^      /.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim()||p.innerText.replace(/^copy\n?/,"").trim();
+  b.onclick=()=>{
+    const rendered=p.innerText,label=b.textContent;
+    const body=rendered.startsWith(label)?rendered.slice(label.length):rendered;
+    const txt=body.split("\n").filter(l=>/^\$ |^      /.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim()||body.trim();
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)}).catch(()=>{b.textContent="chọn tay"})};
   p.prepend(b)});
 function setTerm(node,text){const btn=$(".copy",node);node.innerHTML=text;if(btn)node.prepend(btn)}
@@ -90,7 +93,7 @@ const REQ=[
  {c:"s3",t:"Chẩn đoán",d:"Đọc đường cong: underfit, overfit, chưa hội tụ, LR quá cao, pipeline hỏng? Xem 10–20 ảnh val model sai. Viết 2–3 giả thuyết kiểm được.",g:"mAP val còn tăng ở epoch 30 → chưa hội tụ. Ảnh sai chủ yếu là găng tay, kính (vật nhỏ) và người bị che; vật lớn vẫn đúng. Giả thuyết: (1) 30 epoch quá ít, (2) imgsz 640 làm mất chi tiết vật nhỏ.",w:"\"Model kém vì dữ liệu khó.\""},
  {c:"s2",t:"≥ 3 kỹ thuật, mỗi lần đổi một thứ",d:"Mỗi kỹ thuật có giả thuyết, lệnh, kết quả (cả khi thất bại). Đổi một thứ mỗi lần để biết cái gì gây ra thay đổi.",g:"(1) epochs 60: +0.03. (2) imgsz 800: +0.02, recall vật nhỏ tăng, chậm 1.6×. (3) WSD thay linear: không khác biệt, giải thích vì sao pha decay quá ngắn để thấy. Phút GPU mỗi run có trong bảng.",w:"Một run đổi cùng lúc model s, imgsz 800, 60 epoch, mixup. mAP +0.1: không biết nhờ cái nào."},
  {c:"s5",t:"So sánh công bằng",d:"Kỹ thuật chốt vs baseline trên ≥ 2 seed ghép cặp. Ngưỡng chọn trên val. Test chạm một lần.",g:"compare.py, 3 seed: mAP50-95 +0.028 [+0.021, +0.034], recall +0.012 [−0.004, +0.020]. Ngưỡng 0.29 (F1 trên val). Test một lần: 0.42.",w:"ep60_s0 hơn base_s0 0.01 → \"tốt hơn\". Ngưỡng chọn trên test."},
- {c:"s8",t:"REPORT.md + log",d:"Chín mục theo khung, bảng thí nghiệm, hình. results.csv, run.json, eval_*.json của mọi run trong bảng. Không nộp .pt.",g:"verify.py báo ĐỦ ĐỂ NỘP; mỗi dòng bảng có thư mục runs/ tương ứng; mục 9 chạy được từ repo sạch.",w:"Bảng có 6 run nhưng runs/ chỉ có 2. Số không khớp log."},
+ {c:"s8",t:"REPORT.md + log",d:"Điền chín mục, bảng thí nghiệm và hình. Mỗi run có log train và eval_val.json. Run cuối có eval_test.json và số lượt test. Không nộp .pt.",g:"verify.py chạy đạt. Mỗi dòng bảng có thư mục runs/ tương ứng. Mục 9 chạy được từ repo sạch. Nộp URL fork Public theo SUBMISSION.md.",w:"Bảng có 6 run nhưng runs/ chỉ có 2. Số không khớp log."},
 ];
 (function(){const L=$("#reqList"),D=$("#reqDetail");
   REQ.forEach((r,i)=>{const b=h(`<button type="button"><i style="background:var(--${r.c})">${i+1}</i><span><b>${r.t}</b></span><span class="arr">→</span></button>`);
@@ -102,25 +105,28 @@ const REQ=[
 
 /* ================= setup ================= */
 const DEV={
- colab:{t:"Colab T4",s:"miễn phí, phiên có giới hạn",cmd:`<span class="d"># ô đầu notebook</span>
-$ !git clone &lt;repo-của-bạn&gt; lab && cd lab
-$ %cd lab
-$ !pip install -q ultralytics==8.4.226
-$ !nvidia-smi --query-gpu=name,memory.total --format=csv
-<span class="d"># lưu runs/ vào Drive để phiên bị ngắt không mất</span>
-$ from google.colab import drive; drive.mount('/content/drive')
-$ !mkdir -p /content/drive/MyDrive/n20_runs && ln -sfn /content/drive/MyDrive/n20_runs runs`,
-  n:[["ok","torch có sẵn trên Colab, đừng cài lại torch."],["warn","T4 là Turing: bf16 chỉ có bằng <i>giả lập</i> (rất chậm). AMP của Ultralytics dùng fp16, đúng cho T4."],["warn","Phiên có thể bị ngắt. Lưu <code>runs/</code> vào Drive; train dở thì <code>resume=True</code> với <code>last.pt</code>."]]},
+ colab:{t:"Colab T4",s:"miễn phí, phiên có giới hạn",cmd:`<span class="d"># Tải notebooks/n20_colab.ipynb từ fork và mở trên Colab.</span>
+Runtime → Change runtime type → T4 GPU
+<span class="d"># Dán URL HTTPS của fork ở ô đầu. Chạy ô Drive trước khi train.</span>
+<span class="d"># Cuối buổi: xuất ZIP cho runs/. Nếu viết REPORT trên Colab, bật INCLUDE_COLAB_REPORT.</span>`,
+  n:[["ok","torch có sẵn trên Colab, đừng cài lại torch."],["warn","T4 là Turing: bf16 chỉ có bằng <i>giả lập</i> (rất chậm). AMP của Ultralytics dùng fp16, đúng cho T4."],["warn","Phiên có thể bị ngắt. Có thể lưu log và checkpoint lên Drive bằng ô có sẵn trong notebook."]]},
  kaggle:{t:"Kaggle",s:"T4 ×2 / P100, có hạn mức giờ mỗi tuần",cmd:`$ !pip install -q ultralytics==8.4.226
 $ !git clone &lt;repo-của-bạn&gt; /kaggle/working/lab
 $ %cd /kaggle/working/lab
 $ !python tools/prepare_data.py --source construction-ppe`,
   n:[["ok","Bật Internet trong Settings của notebook để tải dataset."],["warn","Hai GPU không làm một run nhanh gấp đôi nếu bạn không bật DDP; đơn giản hơn: chạy hai thí nghiệm song song, mỗi cái <code>device=0</code> / <code>device=1</code>."]]},
- cuda:{t:"Laptop / máy lab CUDA",s:"NVIDIA, Windows hoặc Linux",cmd:`$ python -m venv .venv && source .venv/bin/activate   <span class="d"># Windows: .venv\\Scripts\\activate</span>
-$ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-$ pip install -r requirements.txt
-$ python -c "import torch;print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"`,
-  n:[["ok","Chọn bản CUDA của torch khớp driver (xem pytorch.org/get-started)."],["warn","Windows: lỗi DataLoader nhiều worker → thử <code>workers=0</code> hoặc 2."]]},
+ windows:{t:"Windows CUDA",s:"NVIDIA, PowerShell",cmd:`$ py -m venv .venv
+$ .\\.venv\\Scripts\\Activate.ps1
+<span class="d"># Cài PyTorch CUDA theo lệnh trên pytorch.org/get-started/locally/.</span>
+$ python -m pip install -r requirements.txt
+$ python -c "import torch; print(torch.cuda.is_available())"`,
+  n:[["ok","Nếu PowerShell không cho chạy Activate.ps1, thay python bằng <code>.\\.venv\\Scripts\\python.exe</code> trong các lệnh."],["warn","Nếu DataLoader mất worker, thử <code>workers=0</code>."]]},
+ cuda:{t:"Linux CUDA",s:"NVIDIA, Bash",cmd:`$ python3 -m venv .venv
+$ source .venv/bin/activate
+<span class="d"># Cài PyTorch CUDA theo lệnh trên pytorch.org/get-started/locally/.</span>
+$ python -m pip install -r requirements.txt
+$ python -c "import torch; print(torch.cuda.is_available())"`,
+  n:[["ok","Chọn bản CUDA của PyTorch phù hợp với driver."]]},
  mps:{t:"Mac M-series",s:"MPS, đo được trong lab này",cmd:`$ python3 -m venv .venv && source .venv/bin/activate
 $ pip install -r requirements.txt
 $ python -c "import torch;print(torch.backends.mps.is_available())"
@@ -159,16 +165,24 @@ const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["train.p
 
 /* ================= data ================= */
 const DSRC=[
- {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`$ python tools/prepare_data.py --source ../n18/data/data.yaml --keep-splits --name mine`},
+ {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`<span class="d"># Thay đường dẫn nguồn bằng YAML N18 của bạn.</span>
+$ python tools/prepare_data.py --source "path/to/n18/data.yaml" --keep-splits --name n18
+<span class="d"># Dùng data/n18/ thay data/construction-ppe/ ở các lệnh còn lại.</span>`},
  {k:"ppe",t:"construction-ppe",s:"1,000 ảnh công trường · 12 lớp · CC BY 4.0",e:"⛑",cmd:`$ python tools/prepare_data.py --source construction-ppe
 <span class="d">1000 groups (1000 images) -&gt; train 600, val 200, test 200</span>`},
  {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo`},
- {k:"own",t:"Dataset khác của bạn",s:"bất kỳ bài toán: chia sạch trước khi train",e:"📦",cmd:`<span class="d"># YOLO (images/ + labels/): như trên với --source path/to/folder</span>
-<span class="d"># classification (split/class/img.jpg): tự viết data.yaml 4 dòng</span>
-$ printf "path: $PWD/data/mine\ntrain: train\nval: val\ntest: test\n" &gt; data/mine/data.yaml`},
+ {k:"own",t:"Dữ liệu phân loại của bạn",s:"ảnh chia theo tập và thư mục lớp",e:"📦",cmd:`<span class="d"># YOLO (images/ + labels/): dùng --source path/to/folder như các lựa chọn trên.</span>
+<span class="d"># Phân loại: tải data.yaml ở trên vào data/mine/, rồi train và đánh giá bằng framework của bạn.</span>
+<span class="d"># Mỗi run ghi runs/&lt;tên&gt;_s&lt;seed&gt;/eval_val.json, vd. {"acc": 0.91}.</span>`},
 ];
 (function(){const P=$("#dataPick");let k=store.get("dsrc","ppe");
-  function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));setTerm($("#dataCmd"),DSRC.find(d=>d.k===k).cmd)}
+  const classYaml=$("#classYaml");
+  $("#classYamlDownload").href="data:text/yaml;charset=utf-8,"+encodeURIComponent($("#classYamlText").textContent+"\n");
+  function render(){
+    $$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+    classYaml.hidden=k!=="own";
+    setTerm($("#dataCmd"),DSRC.find(d=>d.k===k).cmd);
+  }
   DSRC.forEach(d=>{const b=h(`<button type="button" data-k="${d.k}"><b>${d.t}</b><span>${d.s}</span><em>${d.e}</em></button>`);b.onclick=()=>{k=d.k;store.set("dsrc",k);render()};P.appendChild(b)});render();
   const rx=$("#rxIn"),fs=$("#rxFiles"),out=$("#rxOut");
   const COLS=["var(--s4)","var(--s2)","var(--s5)","var(--s3)","var(--s6)","var(--s1)"];
@@ -323,7 +337,7 @@ function lrCurve(kind,E,W,lrf,decay){const f=lrShape(kind,E,lrf,decay),wmax=Math
   $("#bPlan").innerHTML=`<span class="lbl">Kế hoạch</span><ol class="small" style="margin:0;padding-left:1.2em">
     <li><b>Baseline</b>: ${S} seed × ${M} phút = ${base} phút</li>
     <li><b>Sàng lọc</b>: ${K} cấu hình × ${Math.round(F*100)}% epoch × 1 seed = ${Math.round(screen)} phút. Giữ ${C} cấu hình tốt nhất trên val.</li>
-    <li><b>Xác nhận</b>: ${C} ứng viên × ${S} seed × đủ epoch = ${final} phút. So với baseline bằng compare.py.</li></ol>
+    <li><b>Xác nhận</b>: ${C} ứng viên × ${S} seed × đủ epoch = ${final} phút. So ghép cặp với baseline. Dùng compare.py hoặc tự tính.</li></ol>
     ${used>budget?`<p class="small" style="color:var(--bad);margin:.4em 0 0">Vượt ${(used-budget).toFixed(1)} giờ: bớt cấu hình sàng lọc, hạ % epoch, hoặc 1 ứng viên.</p>`:`<p class="small muted" style="margin:.4em 0 0">Dư ${(budget-used).toFixed(1)} giờ: dành cho run lỗi, chạy lại, và test.</p>`}`}
   ["bH","bM","bK","bF","bC","bS"].forEach(i=>$("#"+i).addEventListener("input",up));up()})();
 
@@ -426,7 +440,7 @@ const CAPS=["Dùng test để chọn epoch / ngưỡng / kỹ thuật / seed","S
     $("#rbTotal").textContent=fin;$("#rbTotal").style.color=cap?"var(--bad)":"";$("#rbCapNote").textContent=cap?`bị trần 50 (không trần: ${t})`:"trên 110 (100 + 10 bonus)";store.set("rubric",s)}up()})();
 
 /* ================= checklist ================= */
-const CK=["Baseline: lệnh + số trên val + LR thật sự","Đường cong đã xem, ảnh val sai đã xem (≥ 10 ảnh)","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mọi run trong bảng có results.csv + run.json + eval_val.json","Baseline và kỹ thuật chốt có ≥ 2 seed ghép cặp (_s0, _s1)","compare.py cho metric chính và một metric thứ hai (vd. recall)","Ngưỡng chọn trên val (calibrate.py), có quy tắc","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói thật: ít seed, val nhỏ, một nguồn","Không có .pt, không có data/ trong commit","python verify.py → ĐỦ ĐỂ NỘP"];
+const CK=["Baseline: lệnh + số trên val + LR thật sự","Đã xem đường cong và đưa 2–3 ví dụ lỗi val vào REPORT","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mỗi run có log train và eval_val.json","Mục So sánh ghi hai tên cấu hình và có ≥ 2 seed chung","Đã ghi hiệu từng cặp seed và khoảng của chúng cho metric chính và một metric thứ hai (vd. recall)","Ngưỡng chọn trên val (calibrate.py), có quy tắc, nếu bài có ngưỡng","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói thật: ít seed, val nhỏ, một nguồn","Không có .pt, không có data/ trong commit","python verify.py đạt và fork Public có đủ hồ sơ"];
 (function(){const L=$("#ckList"),s=store.get("ck",{});CK.forEach((t,i)=>{const l=h(`<label class="check"><input type="checkbox" ${s[i]?"checked":""}> <span>${t}</span></label>`);L.appendChild(l);$("input",l).addEventListener("change",up)});
   function up(){const st={};let n=0;$$("input",L).forEach((x,i)=>{st[i]=x.checked;if(x.checked)n++});store.set("ck",st);$("#ckN").textContent=`${n}/${CK.length}`}up()})();
 
@@ -439,9 +453,9 @@ const FIX=[
  ["Can't pickle local object / DataLoader worker exited","Dataset tự viết phải định nghĩa ở mức module (không trong hàm); hoặc <code>workers=0</code>. Hay gặp trên macOS/Windows (start method spawn)."],
  ["Colab ngắt giữa chừng","Link <code>runs/</code> vào Drive (trang Chạy ở đâu). Tiếp tục: <code>yolo train resume model=runs/&lt;tên&gt;/weights/last.pt</code>."],
  ["mAP = 0 suốt quá trình train","Mở <code>runs/&lt;tên&gt;/train_batch0.jpg</code> và <code>val_batch0_labels.jpg</code>: box có đúng chỗ không? Kiểm <code>names</code> trong data.yaml, đường dẫn labels/ cạnh images/."],
- ["compare.py: no paired seeds","Đặt tên run kết thúc bằng <code>_s0</code>, <code>_s1</code>… và chạy <code>evaluate.py</code> cho từng run."],
+ ["compare.py: no paired seeds","Đặt tên run kết thúc bằng <code>_s0</code>, <code>_s1</code>… và lưu <code>eval_val.json</code> cho từng run."],
  ["Kết quả khác nhau dù cùng seed","Bình thường trên GPU (thuật toán không tất định của cuDNN, AMP). Đó là lý do cần nhiều seed và so sánh ghép cặp."],
- ["Dataset images not found / missing path","data.yaml do prepare_data.py ghi đường dẫn tuyệt đối. Chuyển repo sang máy hoặc thư mục khác (Colab ↔ laptop) → chạy lại prepare_data.py."],
+ ["Dataset images not found / missing path","data.yaml do prepare_data.py ghi đường dẫn tuyệt đối. Chuyển repo sang máy hoặc thư mục khác (Colab ↔ laptop) → sửa dòng <code>path:</code> trong data.yaml, hoặc chạy lại prepare_data.py với <code>--name</code> mới (lệnh không ghi đè thư mục đã có)."],
  ["AGPL là gì, có sao không?","Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho học tập thì được; phân phối sản phẩm hoặc chạy dịch vụ dùng chúng thì phải công bố mã nguồn theo AGPL hoặc mua license."],
 ];
 (function(){const L=$("#fixList");const a=document.createElement("div"),b=document.createElement("div");L.appendChild(a);L.appendChild(b);
