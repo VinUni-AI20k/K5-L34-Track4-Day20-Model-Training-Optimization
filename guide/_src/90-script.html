@@ -86,10 +86,10 @@ function setTerm(node,text){const btn=$(".copy",node);node.innerHTML=text;if(btn
 
 /* ================= brief ================= */
 const REQ=[
- {c:"s4",t:"Baseline có số ngày và đêm",d:"Model và dataset của bạn (hoặc mặc định), đã chia sạch, một lệnh chạy lại được. Metric của bài bạn trên val điều kiện thường và val điều kiện khó, ghi cả LR thật sự.",g:"yolo26n, construction-ppe chia 600/200/200, 30 epoch, imgsz 640, AdamW lr 0.002 (đặt tay vì auto bỏ qua lr0). Val ngày mAP50-95 0.41, val đêm 0.22. 14 phút trên T4.",w:"\"Baseline: mAP 0.62\". Không biết ngày hay đêm, val hay test, coco128 hay gì."},
- {c:"s3",t:"Chẩn đoán",d:"Đọc đường cong: underfit, overfit, chưa hội tụ, lệch miền? Xem 10–20 ảnh đêm model sai. Viết 2–3 giả thuyết kiểm được.",g:"mAP ngày còn tăng ở epoch 30 → chưa hội tụ. Ảnh đêm sai chủ yếu là người mặc áo tối và vật nhỏ ở xa; vật lớn vẫn đúng. Giả thuyết: (1) train không có ảnh tối, (2) 30 epoch quá ít.",w:"\"Model kém ban đêm vì đêm tối.\""},
- {c:"s2",t:"≥ 3 kỹ thuật, mỗi lần đổi một thứ",d:"Mỗi kỹ thuật có giả thuyết, lệnh, kết quả (cả khi thất bại). Đổi một thứ mỗi lần để biết cái gì gây ra thay đổi.",g:"(1) trộn 50% ảnh đêm: đêm +0.08, ngày −0.003. (2) hsv_v 0.7: đêm +0.02. (3) WSD thay linear: không khác biệt, giải thích vì sao 30 epoch quá ngắn để thấy. Phút GPU mỗi run có trong bảng.",w:"Một run đổi cùng lúc model s, imgsz 800, 60 epoch, mixup. Đêm +0.1: không biết nhờ cái nào."},
- {c:"s5",t:"So sánh công bằng",d:"Kỹ thuật chốt vs baseline trên ≥ 2 seed ghép cặp. Ngưỡng chọn trên val đêm. Test chạm một lần.",g:"compare.py, 3 seed: đêm +0.071 [+0.058, +0.083], ngày −0.004 [−0.011, +0.002]. Ngưỡng 0.21 (recall đêm ≥ 0.45, val đêm). Test một lần: đêm 0.29.",w:"Mix_s0 hơn base_s0 0.01 → \"mix tốt hơn\". Ngưỡng chọn trên test."},
+ {c:"s4",t:"Baseline có số đo trên val",d:"Model và dataset của bạn (hoặc mặc định), đã chia sạch, một lệnh chạy lại được. Metric của bài bạn trên val, ghi cả LR thật sự.",g:"yolo26n, construction-ppe chia 600/200/200, 30 epoch, imgsz 640, AdamW lr 0.002 (đặt tay vì auto bỏ qua lr0). Val mAP50-95 0.41, recall 0.56. 14 phút trên T4.",w:"\"Baseline: mAP 0.62\". Không biết val hay test, coco128 hay gì, LR nào."},
+ {c:"s3",t:"Chẩn đoán",d:"Đọc đường cong: underfit, overfit, chưa hội tụ, LR quá cao, pipeline hỏng? Xem 10–20 ảnh val model sai. Viết 2–3 giả thuyết kiểm được.",g:"mAP val còn tăng ở epoch 30 → chưa hội tụ. Ảnh sai chủ yếu là găng tay, kính (vật nhỏ) và người bị che; vật lớn vẫn đúng. Giả thuyết: (1) 30 epoch quá ít, (2) imgsz 640 làm mất chi tiết vật nhỏ.",w:"\"Model kém vì dữ liệu khó.\""},
+ {c:"s2",t:"≥ 3 kỹ thuật, mỗi lần đổi một thứ",d:"Mỗi kỹ thuật có giả thuyết, lệnh, kết quả (cả khi thất bại). Đổi một thứ mỗi lần để biết cái gì gây ra thay đổi.",g:"(1) epochs 60: +0.03. (2) imgsz 800: +0.02, recall vật nhỏ tăng, chậm 1.6×. (3) WSD thay linear: không khác biệt, giải thích vì sao pha decay quá ngắn để thấy. Phút GPU mỗi run có trong bảng.",w:"Một run đổi cùng lúc model s, imgsz 800, 60 epoch, mixup. mAP +0.1: không biết nhờ cái nào."},
+ {c:"s5",t:"So sánh công bằng",d:"Kỹ thuật chốt vs baseline trên ≥ 2 seed ghép cặp. Ngưỡng chọn trên val. Test chạm một lần.",g:"compare.py, 3 seed: mAP50-95 +0.028 [+0.021, +0.034], recall +0.012 [−0.004, +0.020]. Ngưỡng 0.29 (F1 trên val). Test một lần: 0.42.",w:"ep60_s0 hơn base_s0 0.01 → \"tốt hơn\". Ngưỡng chọn trên test."},
  {c:"s8",t:"REPORT.md + log",d:"Chín mục theo khung, bảng thí nghiệm, hình. results.csv, run.json, eval_*.json của mọi run trong bảng. Không nộp .pt.",g:"verify.py báo ĐỦ ĐỂ NỘP; mỗi dòng bảng có thư mục runs/ tương ứng; mục 9 chạy được từ repo sạch.",w:"Bảng có 6 run nhưng runs/ chỉ có 2. Số không khớp log."},
 ];
 (function(){const L=$("#reqList"),D=$("#reqDetail");
@@ -134,47 +134,38 @@ $ python -c "import torch;print(torch.backends.mps.is_available())"
 
 /* ================= bring your own ================= */
 const BYO=[
- {k:"def",t:"Mặc định",s:"yolo26n + construction-ppe",u:["y","y","y","y","y","y"],cmd:`$ python tools/prepare_data.py --source construction-ppe
-$ python tools/make_night.py --data data/construction-ppe/data.yaml`},
- {k:"ydata",t:"Ultralytics + dataset của bạn",s:"YOLO/RT-DETR, data N18 hay khác",u:["y","y","y","y","y","y"],cmd:`$ python tools/prepare_data.py --source path/to/data.yaml --keep-splits --name mine
-$ python tools/make_night.py --data data/mine/data.yaml
+ {k:"def",t:"Mặc định",s:"yolo26n + construction-ppe",u:["y","y","y","y","y"],cmd:`$ python tools/prepare_data.py --source construction-ppe
+$ python tools/train.py --name base_s0 data=data/construction-ppe/data.yaml ... seed=0`},
+ {k:"ydata",t:"Ultralytics + dataset của bạn",s:"YOLO/RT-DETR, data N18 hay khác",u:["y","y","y","y","y"],cmd:`$ python tools/prepare_data.py --source path/to/data.yaml --keep-splits --name mine
 $ python tools/train.py --name base_s0 data=data/mine/data.yaml model=yolo26s.pt ... seed=0`},
- {k:"tv",t:"PyTorch / torchvision / timm",s:"detector hoặc classifier tự viết vòng train",u:["p","y","n","n","y","p"],cmd:`<span class="d"># data + đêm: dùng tools; train/eval: code của bạn</span>
-$ python tools/make_night.py --data data/mine/data.yaml
+ {k:"tv",t:"PyTorch / torchvision / timm",s:"detector hoặc classifier tự viết vòng train",u:["p","n","n","y","p"],cmd:`<span class="d"># chia data: dùng tools; train/eval: code của bạn</span>
 $ python my_train.py --seed 0 --out runs/base_s0          <span class="d"># ghi log + eval_val.json</span>
-$ python my_train.py --seed 0 --out runs/mix_s0 --night-mix 0.5
-$ python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric night.map`},
- {k:"hf",t:"Hugging Face / Keras / khác",s:"Trainer, Lightning, Keras fit…",u:["p","y","n","n","y","p"],cmd:`<span class="d"># ví dụ HF: lịch WSD có sẵn</span>
+$ python my_train.py --seed 0 --out runs/cos_s0 --sched cosine
+$ python tools/compare.py --a "runs/base_s*" --b "runs/cos_s*" --metric map`},
+ {k:"hf",t:"Hugging Face / Keras / khác",s:"Trainer, Lightning, Keras fit…",u:["p","n","n","y","p"],cmd:`<span class="d"># ví dụ HF: lịch WSD có sẵn</span>
 $ python - &lt;&lt;'PY'
 from transformers import get_wsd_schedule   # transformers 5.x
 PY
-<span class="d"># cuối mỗi run: ghi runs/&lt;tên&gt;_s&lt;seed&gt;/eval_val.json</span>
-$ python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric night.acc`},
+<span class="d"># cuối mỗi run: ghi runs/&lt;tên&gt;_s&lt;seed&gt;/eval_val.json, vd. {"acc": 0.91}</span>
+$ python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric acc`},
 ];
-const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["make_night.py","bản 'đêm' của val/test, trộn vào train"],["train.py","WSD, cosine, LP-FT cho Ultralytics"],["evaluate.py","đo ngày + đêm, test một lần"],["compare.py","so sánh ghép cặp theo seed"],["calibrate.py","ngưỡng chọn trên val đêm"]];
+const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["train.py","WSD, cosine, LP-FT cho Ultralytics"],["evaluate.py","đo trên val, test một lần"],["compare.py","so sánh ghép cặp theo seed"],["calibrate.py","chọn ngưỡng trên val"]];
 (function(){const P=$("#byoPick");let k=store.get("byo","def");
   const TAG={y:["y","dùng nguyên"],p:["p","một phần"],n:["n","tự thay"]};
   function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));const c=BYO.find(x=>x.k===k);
-    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===5?" (cần đường P/R theo ngưỡng; tự vẽ cũng được)":""}${c.u[i]==="p"&&i===0?" (nhãn YOLO; classification: tự chia theo thư mục lớp)":""}</span>`).join("")+`</div>`;
+    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===4?" (cần đường P/R theo ngưỡng; tự vẽ cũng được)":""}${c.u[i]==="p"&&i===0?" (nhãn YOLO; classification: tự chia theo thư mục lớp)":""}</span>`).join("")+`</div>`;
     setTerm($("#byoCmd"),c.cmd)}
   BYO.forEach(c=>{const b=h(`<button type="button" data-k="${c.k}"><b>${c.t}</b><span>${c.s}</span></button>`);b.onclick=()=>{k=c.k;store.set("byo",k);render()};P.appendChild(b)});render()})();
 
 /* ================= data ================= */
 const DSRC=[
- {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`$ python tools/prepare_data.py --source ../n18/data/data.yaml --keep-splits --name mine
-$ python tools/make_night.py --data data/mine/data.yaml --preview`},
+ {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`$ python tools/prepare_data.py --source ../n18/data/data.yaml --keep-splits --name mine`},
  {k:"ppe",t:"construction-ppe",s:"1,000 ảnh công trường · 12 lớp · CC BY 4.0",e:"⛑",cmd:`$ python tools/prepare_data.py --source construction-ppe
-<span class="d">1000 groups (1000 images) -&gt; train 600, val 200, test 200</span>
-$ python tools/make_night.py --data data/construction-ppe/data.yaml --preview`},
- {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo
-$ python tools/make_night.py --data data/myvideo/data.yaml --preview`},
- {k:"own",t:"Dataset khác của bạn",s:"bất kỳ bài toán: chia sạch, rồi làm bản 'đêm'",e:"📦",cmd:`<span class="d"># YOLO (images/ + labels/): như trên với --source path/to/folder</span>
+<span class="d">1000 groups (1000 images) -&gt; train 600, val 200, test 200</span>`},
+ {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo`},
+ {k:"own",t:"Dataset khác của bạn",s:"bất kỳ bài toán: chia sạch trước khi train",e:"📦",cmd:`<span class="d"># YOLO (images/ + labels/): như trên với --source path/to/folder</span>
 <span class="d"># classification (split/class/img.jpg): tự viết data.yaml 4 dòng</span>
-$ printf "path: $PWD/data/mine\ntrain: train\nval: val\ntest: test\n" &gt; data/mine/data.yaml
-$ python tools/make_night.py --data data/mine/data.yaml --preview`},
- {k:"real",t:"Có ảnh đêm thật",s:"dù chỉ 20 ảnh: dùng làm val/test đêm",e:"🌙",cmd:`<span class="d"># đặt ảnh + nhãn đêm thật vào data/&lt;tên&gt;/night/images/{val,test}</span>
-<span class="d"># và .../night/labels/{val,test}, rồi viết data_night.yaml giống bản make_night.py sinh ra</span>
-$ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml`},
+$ printf "path: $PWD/data/mine\ntrain: train\nval: val\ntest: test\n" &gt; data/mine/data.yaml`},
 ];
 (function(){const P=$("#dataPick");let k=store.get("dsrc","ppe");
   function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));setTerm($("#dataCmd"),DSRC.find(d=>d.k===k).cmd)}
@@ -186,27 +177,6 @@ $ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml`},
     out.innerHTML="";names.forEach(n=>{const m=n.match(re);const g=m&&m[1]!=null?m[1]:n;if(!(g in groups))groups[g]=Object.keys(groups).length;
       out.appendChild(h(`<span>${n}</span>`));out.appendChild(h(`<i style="color:${COLS[groups[g]%COLS.length]}">${m?"→ "+g:"→ "+g+" (riêng)"}</i>`))})}
   rx.addEventListener("input",test);fs.addEventListener("input",test);test()})();
-
-/* ================= night (port of tools/make_night.py) ================= */
-(function(){const cd=$("#nDay"),cn=$("#nNight");if(!DATA.sample){$("#nCap").textContent="(thiếu ảnh mẫu)";return}
-  const img=new Image();img.onload=()=>{const W=cd.width,H=Math.round(W*img.height/img.width);cd.height=cn.height=H;
-    const g=cd.getContext("2d");g.drawImage(img,0,0,W,H);base=g.getImageData(0,0,W,H);render()};img.src=DATA.sample;
-  let base=null;
-  const CASTS=[[1.10,.95,.70,"đèn sodium (cam)"],[.85,.95,1.15,"LED / trăng (xanh)"],[1,1,1,"không ám màu"]];
-  function render(){if(!base)return;const s=+$("#nStr").value,seed=+$("#nSeed").value;$("#nCmdS").textContent=s.toFixed(1);
-    const r=rng(seed*7919+13),U=(a,b)=>a+(b-a)*r();
-    const gain=Math.pow(U(.22,.38),s),gamma=1+U(.4,.8)*s,ci=Math.floor(r()*3),cast=CASTS[ci];
-    const glare=r()<.35,W=base.width,H=base.height,cy=U(.05,.6)*H,cx=U(.05,.95)*W,rad=U(.04,.12)*Math.max(W,H),ga=U(.5,1);
-    const shotK=U(.04,.08)*s,read=U(.015,.03)*s,blur=r()<.5?U(.6,1.4)*s:0;
-    const src=base.data,o=new ImageData(W,H),d=o.data;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;const gl=glare&&s>0?Math.exp(-((y-cy)**2+(x-cx)**2)/(2*rad*rad))*ga:0;
-      for(let c=0;c<3;c++){let v=Math.pow(src[i+c]/255,gamma)*gain*cast[c]+gl;v=Math.min(1,Math.max(0,v));
-        const sd=Math.sqrt(v)*shotK+read;v+=gauss(r)*sd;d[i+c]=Math.max(0,Math.min(255,v*255))}d[i+3]=255}
-    const t=document.createElement("canvas");t.width=W;t.height=H;t.getContext("2d").putImageData(o,0,0);
-    const g=cn.getContext("2d");g.filter=blur>0?`blur(${(blur*W/960).toFixed(2)}px)`:"none";g.clearRect(0,0,W,H);g.drawImage(t,0,0);g.filter="none";
-    $("#nKv").innerHTML=`<dt>độ sáng</dt><dd>× ${gain.toFixed(2)}</dd><dt>gamma</dt><dd>${gamma.toFixed(2)}</dd><dt>ám màu</dt><dd>${cast[3]}</dd><dt>chói đèn</dt><dd>${glare?"có":"không"}</dd><dt>nhiễu</dt><dd>shot ${shotK.toFixed(3)} + read ${read.toFixed(3)}</dd><dt>nhoè</dt><dd>${blur?blur.toFixed(2)+" px (ở 960 px)":"không"}</dd>`;
-    $("#nCap").textContent=s<.6?"chạng vạng":s<1.2?"đêm":"rất tối"}
-  bindRange("nStr",render,v=>v.toFixed(2));bindRange("nSeed",render)();})();
 
 /* ================= command builder ================= */
 (function(){let model="yolo26n";
@@ -230,27 +200,26 @@ $ python tools/plots.py runs/base_s0`);
 
 /* ================= curves game ================= */
 const CASES=[
- {k:"under",f:e=>({tl:2.6-0.9*(1-Math.exp(-e/60)),vl:2.7-0.85*(1-Math.exp(-e/60)),md:.30*(1-Math.exp(-e/45)),mn:.17*(1-Math.exp(-e/45))}),
-  why:"Cả hai loss còn dốc xuống ở epoch cuối, mAP ngày vẫn đang lên. Model chưa học xong: <b>underfit / chưa hội tụ</b>.",try:"thêm epoch; kiểm LR (auto có chọn LR rất nhỏ?); model lớn hơn (s); lịch WSD để LR cao lâu hơn."},
- {k:"over",f:e=>({tl:2.4*Math.exp(-e/14)+.35,vl:1.25+.9*Math.exp(-e/7)+.013*Math.max(0,e-12),md:.46*(1-Math.exp(-e/6))-.004*Math.max(0,e-14),mn:.25*(1-Math.exp(-e/6))-.003*Math.max(0,e-14)}),
+ {k:"under",f:e=>({tl:2.6-0.9*(1-Math.exp(-e/60)),vl:2.7-0.85*(1-Math.exp(-e/60)),md:.30*(1-Math.exp(-e/45))}),
+  why:"Cả hai loss còn dốc xuống ở epoch cuối, mAP vẫn đang lên. Model chưa học xong: <b>underfit / chưa hội tụ</b>.",try:"thêm epoch; kiểm LR (auto có chọn LR rất nhỏ?); model lớn hơn (s); lịch WSD để LR cao lâu hơn."},
+ {k:"over",f:e=>({tl:2.4*Math.exp(-e/14)+.35,vl:1.25+.9*Math.exp(-e/7)+.013*Math.max(0,e-12),md:.46*(1-Math.exp(-e/6))-.004*Math.max(0,e-14)}),
   why:"Train loss tiếp tục giảm, val loss có đáy rồi tăng, mAP đạt đỉnh rồi tụt: <b>overfit</b>. Model nhớ ảnh train.",try:"thêm dữ liệu / augmentation; weight decay; model nhỏ hơn; dừng sớm (patience); chọn checkpoint tốt nhất trên val (Ultralytics đã làm: best.pt)."},
- {k:"shift",f:e=>({tl:2.3*Math.exp(-e/10)+.6,vl:2.2*Math.exp(-e/10)+.75,md:.47*(1-Math.exp(-e/7)),mn:.17*(1-Math.exp(-e/7))+.01*Math.sin(e/2)}),
-  why:"Train và val ngày đều đẹp và đã phẳng; đêm phẳng ở mức thấp, cách xa ngày. Model học tốt <i>miền ngày</i>: <b>lệch miền</b>, không phải underfit.",try:"trộn ảnh đêm vào train; tăng hsv_v; LP-FT để giữ đặc trưng pretrained; chọn ngưỡng riêng cho đêm."},
- {k:"broken",f:e=>({tl:2.8*Math.exp(-e/9)+.5,vl:2.9*Math.exp(-e/9)+.62,md:.004+.002*Math.sin(e),mn:.002+.002*Math.cos(e)}),
+ {k:"leak",f:e=>({tl:2.4*Math.exp(-e/9)+.55,vl:2.1*Math.exp(-e/9)+.3,md:.9*(1-Math.exp(-e/4))}),
+  why:"Val loss thấp hơn cả train loss suốt quá trình, mAP val lên gần 0.9 sau vài epoch: cao bất thường so với độ khó của bài. Augmentation chỉ làm train loss cao hơn một chút; nó không giải thích được mAP này. <b>Nghi rò rỉ</b>: ảnh trùng hoặc frame liền nhau của cùng một video nằm ở cả train và val.",try:"chia lại theo nguồn (<code>prepare_data.py --group</code>); tìm ảnh trùng giữa train và val (hash ảnh); đo lại trên một val chắc chắn sạch trước khi tin bất kỳ con số nào."},
+ {k:"broken",f:e=>({tl:2.8*Math.exp(-e/9)+.5,vl:2.9*Math.exp(-e/9)+.62,md:.004+.002*Math.sin(e)}),
   why:"Loss giảm bình thường nhưng mAP gần 0 suốt: model học <i>cái gì đó</i>, nhưng không khớp nhãn val. <b>Pipeline hỏng</b>: thứ tự lớp sai, nhãn lệch, val trỏ nhầm thư mục.",try:"mở 5 ảnh val kèm nhãn (Ultralytics vẽ val_batch0_labels.jpg); kiểm names trong data.yaml; chạy lại coco8 để chắc code ổn."},
- {k:"lr",f:e=>{const r=rng(Math.round(e*97)+5)();return{tl:1.6+.7*Math.exp(-e/30)+(r-.5)*.9+(e%7===3?1.1:0),vl:1.8+.6*Math.exp(-e/30)+(r-.5)*.8+(e%7===3?1.3:0),md:Math.max(0,.22*(1-Math.exp(-e/12))+(r-.5)*.12-(e%7===3?.12:0)),mn:Math.max(0,.1*(1-Math.exp(-e/12))+(r-.5)*.07)}},
+ {k:"lr",f:e=>{const r=rng(Math.round(e*97)+5)();return{tl:1.6+.7*Math.exp(-e/30)+(r-.5)*.9+(e%7===3?1.1:0),vl:1.8+.6*Math.exp(-e/30)+(r-.5)*.8+(e%7===3?1.3:0),md:Math.max(0,.22*(1-Math.exp(-e/12))+(r-.5)*.12-(e%7===3?.12:0))}},
   why:"Loss nhảy lên xuống, có gai lớn định kỳ, mAP không ổn định: bước cập nhật quá lớn. <b>LR quá cao</b> (hoặc batch quá nhỏ với LR đó).",try:"giảm lr0 ×3–10; warmup dài hơn; batch lớn hơn (hoặc nbs); kiểm xem có đặt optimizer=SGD lr0=0.01 cho AdamW không."},
 ];
-const DIAG=[["under","Underfit / chưa hội tụ"],["over","Overfit"],["shift","Lệch miền ngày → đêm"],["broken","Pipeline hỏng (nhãn / lớp)"],["lr","LR quá cao"]];
+const DIAG=[["under","Underfit / chưa hội tụ"],["over","Overfit"],["leak","Nghi rò rỉ train → val"],["broken","Pipeline hỏng (nhãn / lớp)"],["lr","LR quá cao"]];
 (function(){let order=[0,1,2,3,4].sort(()=>Math.random()-.5),ci=0,right=0,tried=0,answered=false;
   function draw(){const c=CASES[order[ci]],svg=$("#cvPlot"),E=40;
     const P=plot(svg,{xmin:0,xmax:E,ymin:0,ymax:3.2,xt:[0,10,20,30,40],yt:[0,1,2,3],xlab:"epoch",ylab:"loss",pad:[46,44,18,38]});
     const pts=k=>Array.from({length:E},(_,i)=>[i+1,c.f(i+1)[k]]);
     P.line(pts("tl"),{stroke:"var(--s4)"});P.line(pts("vl"),{stroke:"var(--s2)"});
-    const P2=(k,col,dash)=>{const pts2=pts(k).map(([x,y])=>[x,y*3.2/0.6]);P.line(pts2,{stroke:col,"stroke-dasharray":dash||""})};
-    P2("md","var(--s5)");P2("mn","var(--ink)","6 4");
-    el("text",{x:P.W-4,y:12,"text-anchor":"end"},svg,"mAP (trục phải)");
-    [0,.2,.4,.6].forEach(v=>el("text",{x:P.W-P.R+6,y:P.Y(v*3.2/0.6)+4,"text-anchor":"start"},svg,String(v)));
+    P.line(pts("md").map(([x,y])=>[x,y*3.2]),{stroke:"var(--s5)"});
+    el("text",{x:P.W-P.R-8,y:12,"text-anchor":"end"},svg,"mAP (trục phải)");
+    [0,.25,.5,.75,1].forEach(v=>el("text",{x:P.W-P.R+6,y:P.Y(v*3.2)+4,"text-anchor":"start"},svg,String(v)));
     $("#cvCase").textContent=`ca ${ci+1} / 5`;answered=false;$("#cvExplain").innerHTML=`<p class="muted">Chọn một chẩn đoán.</p>`;
     $$("#cvPick button").forEach(b=>b.className="")}
   DIAG.forEach(([k,t])=>{const b=h(`<button type="button">${t}</button>`);b.onclick=()=>{if(answered)return;answered=true;tried++;
@@ -261,9 +230,9 @@ const DIAG=[["under","Underfit / chưa hội tụ"],["over","Overfit"],["shift",
   $("#cvNext").onclick=()=>{ci=(ci+1)%5;draw()};draw();redraws.push(draw)})();
 
 /* ================= hypothesis map ================= */
-const HS=[["s1","mAP đêm ≪ ngày, cả hai đã phẳng",["h1","h2","h5"]],["s2","mAP còn tăng ở epoch cuối",["h3","h4"]],["s3","val loss tăng, train loss giảm",["h6"]],["s4","đêm bỏ sót vật nhỏ / ở xa",["h2","h7"]],["s5","recall đêm thấp nhưng precision đêm cao",["h5"]],["s6","loss có gai, không ổn định",["h8"]]];
-const HH={h1:["Train không có ảnh tối","phân phối độ sáng train ≠ đêm",["t1","t2"]],h2:["Nhiễu + nhoè ban đêm che chi tiết","đặc trưng tần số cao bị mất",["t1","t7","t3"]],h3:["Chưa đủ bước học","số epoch / LR quá thấp",["t4","t5"]],h4:["Model quá nhỏ","capacity của n không đủ",["t6"]],h5:["Ngưỡng chọn ban ngày","score ban đêm thấp hơn → bị cắt",["t8"]],h6:["Model nhớ ảnh train","dữ liệu ít so với model",["t2","t9","t3"]],h7:["Độ phân giải thấp","vật nhỏ còn vài pixel",["t7"]],h8:["LR quá cao / không warmup","bước cập nhật quá lớn",["t5"]]};
-const HT={t1:"Trộn ảnh đêm vào train (--train-mix)",t2:"Augmentation hsv_v / hsv_s mạnh hơn",t3:"LP-FT: giữ đặc trưng pretrained",t4:"Thêm epoch, lịch WSD",t5:"LR thật sự: đặt AdamW lr0 tay, tìm LR",t6:"Model lớn hơn (s)",t7:"imgsz lớn hơn",t8:"Chọn ngưỡng trên val đêm (calibrate.py)",t9:"Weight decay, dừng sớm"};
+const HS=[["s1","mAP val cao bất thường, val loss < train loss",["h1"]],["s2","mAP còn tăng ở epoch cuối",["h3","h4"]],["s3","val loss tăng, train loss giảm",["h6"]],["s4","bỏ sót vật nhỏ / ở xa",["h7","h4"]],["s5","recall thấp nhưng precision cao",["h5","h2"]],["s6","loss có gai, không ổn định",["h8"]]];
+const HH={h1:["Rò rỉ train → val","ảnh trùng / cùng video ở hai split",["t1"]],h2:["Lớp hiếm ít mẫu","model hiếm khi tự tin về lớp đó",["t10","t2"]],h3:["Chưa đủ bước học","số epoch / LR quá thấp",["t4","t5"]],h4:["Model quá nhỏ","capacity của n không đủ",["t6"]],h5:["Ngưỡng quá cao","box đúng nhưng score thấp → bị cắt",["t8"]],h6:["Model nhớ ảnh train","dữ liệu ít so với model",["t2","t9","t3"]],h7:["Độ phân giải thấp","vật nhỏ còn vài pixel",["t7"]],h8:["LR quá cao / không warmup","bước cập nhật quá lớn",["t5"]]};
+const HT={t1:"Chia lại theo nguồn (prepare_data.py --group)",t2:"Augmentation hợp luật (hsv, mosaic, mixup)",t3:"LP-FT: giữ đặc trưng pretrained",t4:"Thêm epoch, lịch WSD",t5:"LR thật sự: đặt AdamW lr0 tay, tìm LR",t6:"Model lớn hơn (s)",t7:"imgsz lớn hơn",t8:"Chọn ngưỡng trên val (calibrate.py)",t9:"Weight decay, dừng sớm",t10:"Thêm ảnh có nhãn cho lớp hiếm"};
 (function(){const S=$("#hS"),Hh=$("#hH"),T=$("#hT");
   HS.forEach(([k,t])=>S.appendChild(h(`<div class="it" data-k="${k}">${t}</div>`)));
   Object.entries(HH).forEach(([k,[t,s]])=>Hh.appendChild(h(`<div class="it" data-k="${k}">${t}<small>${s}</small></div>`)));
@@ -276,16 +245,15 @@ const HT={t1:"Trộn ảnh đêm vào train (--train-mix)",t2:"Augmentation hsv_
 
 /* ================= technique menu ================= */
 const TECH=[
- {id:"mix",g:"Dữ liệu",n:"Trộn ảnh đêm vào train",c:1.5,cmd:"$ python tools/make_night.py --data data/&lt;tên&gt;/data.yaml --train-mix 0.5\n$ python tools/train.py --name mix_s0 data=data/&lt;tên&gt;/data_mix.yaml ... seed=0",ch:"Thêm bản đêm của 50% ảnh train (nhãn giữ nguyên). Train lâu hơn ~1.5×.",h:"model chưa từng thấy ảnh tối",w:"đêm tăng; ngày có tụt không (data mixture có thể làm quên miền ngày)",t:"Train và đo trên cùng bộ lọc → một phần cải thiện là học thuộc bộ lọc. Thử --train-mix với seed khác strength khác để kiểm."},
- {id:"hsv",g:"Dữ liệu",n:"hsv_v / hsv_s mạnh hơn",c:1,cmd:"$ python tools/train.py --name hsv_s0 ... hsv_v=0.7 hsv_s=0.9 seed=0",ch:"Mở rộng biến thiên độ sáng / độ bão hoà mỗi batch. Không thêm ảnh.",h:"biến thiên ánh sáng trong train quá hẹp",w:"đêm; và ngày (augmentation quá mạnh có thể làm ngày tụt nhẹ)",t:"hsv_v không thêm nhiễu cảm biến hay nhoè: nó chỉ đổi độ sáng."},
+ {id:"hsv",g:"Dữ liệu",n:"hsv_v / hsv_s mạnh hơn",c:1,cmd:"$ python tools/train.py --name hsv_s0 ... hsv_v=0.6 hsv_s=0.9 seed=0",ch:"Mở rộng biến thiên độ sáng / độ bão hoà mỗi batch. Không thêm ảnh.",h:"ánh sáng nơi triển khai biến thiên rộng hơn train",w:"mAP và recall trên val (augmentation quá mạnh có thể làm tụt nhẹ)",t:"hsv_v chỉ đổi độ sáng, không thêm nhiễu cảm biến hay nhoè. Val cùng phân phối với train thì khó thấy tăng: đó cũng là một kết quả đáng ghi."},
  {id:"flip",g:"Dữ liệu",n:"Tắt augmentation sai luật",c:1,cmd:"$ python tools/train.py --name noflip_s0 ... fliplr=0 seed=0",ch:"Bỏ lật ngang (hoặc mosaic sớm hơn: close_mosaic).",h:"augmentation đang dạy nhãn sai (chữ, mũi tên, trái/phải)",w:"lớp có hướng; tổng mAP có thể không đổi",t:"Với construction-ppe lật ngang vô hại: đừng chọn kỹ thuật này nếu không có giả thuyết."},
- {id:"size",g:"Điểm xuất phát",n:"Model lớn hơn",c:2.5,cmd:"$ python tools/train.py --name s_s0 model=yolo26s.pt ... seed=0",ch:"n → s: nhiều tham số hơn, chậm hơn ~2–3× (ước lượng).",h:"n quá nhỏ (underfit)",w:"cả ngày và đêm, và ms/ảnh",t:"Đây là đổi model, không phải kỹ thuật training; vẫn hợp lệ nếu bạn ghi chi phí."},
- {id:"lpft",g:"Điểm xuất phát",n:"LP-FT",c:1,cmd:"$ python tools/train.py --name lpft_s0 --lpft 10 --freeze-layers 10 ... seed=0",ch:"10 epoch đầu đóng băng 10 lớp đầu (backbone), chỉ train phần sau; rồi mở hết với lr0 × 0.1, không warmup lại.",h:"fine-tune toàn bộ ngay từ đầu làm hỏng đặc trưng pretrained (Kumar 2022: tốt hơn ngoài phân phối)",w:"đêm (ngoài phân phối) hơn là ngày",t:"Kết quả nằm ở runs/lpft_s0 (giai đoạn 2); giai đoạn 1 ở lpft_s0_stage1. Tổng epoch giữ bằng baseline để so công bằng."},
+ {id:"size",g:"Điểm xuất phát",n:"Model lớn hơn",c:2.5,cmd:"$ python tools/train.py --name s_s0 model=yolo26s.pt ... seed=0",ch:"n → s: nhiều tham số hơn, chậm hơn ~2–3× (ước lượng).",h:"n quá nhỏ (underfit)",w:"mAP, recall, và ms/ảnh",t:"Đây là đổi model, không phải kỹ thuật training; vẫn hợp lệ nếu bạn ghi chi phí."},
+ {id:"lpft",g:"Điểm xuất phát",n:"LP-FT",c:1,cmd:"$ python tools/train.py --name lpft_s0 --lpft 10 --freeze-layers 10 ... seed=0",ch:"10 epoch đầu đóng băng 10 lớp đầu (backbone), chỉ train phần sau; rồi mở hết với lr0 × 0.1, không warmup lại.",h:"fine-tune toàn bộ ngay từ đầu làm hỏng đặc trưng pretrained (Kumar 2022)",w:"mAP val; đường cong ở epoch mở băng (loss có nhảy không)",t:"Kết quả nằm ở runs/lpft_s0 (giai đoạn 2); giai đoạn 1 ở lpft_s0_stage1. Tổng epoch giữ bằng baseline để so công bằng."},
  {id:"wsd",g:"Lịch học",n:"Lịch WSD / cosine",c:1,cmd:"$ python tools/train.py --name wsd_s0 --schedule wsd --decay 0.2 ... optimizer=AdamW lr0=0.002 seed=0",ch:"Giữ LR ở đỉnh đến 80% epoch, rồi giảm nhanh (1-sqrt) về lrf.",h:"lịch linear giảm LR quá sớm",w:"mAP cuối; đường cong ở 20% cuối",t:"Bằng chứng WSD cho detector nhỏ chưa nhiều; đây là thí nghiệm, không phải công thức chắc thắng. Với 12 epoch khó thấy khác biệt."},
  {id:"lr",g:"Lịch học",n:"LR thật sự + tìm LR",c:.5,cmd:"$ for lr in 0.0005 0.001 0.002 0.004; do\n      python tools/train.py --name lr${lr}_s0 ... epochs=10 optimizer=AdamW lr0=$lr seed=0; done",ch:"Thay auto bằng optimizer + lr0 đặt tay; quét 4 giá trị ở 1/3 số epoch, rồi chạy lại người thắng đầy đủ.",h:"LR auto không hợp dữ liệu",w:"đường cong loss: quá nhỏ → chậm, quá lớn → gai",t:"Người thắng ở 10 epoch chưa chắc thắng ở 30. Chạy lại đầy đủ trước khi kết luận."},
  {id:"ep",g:"Lịch học",n:"Epoch, warmup, close_mosaic",c:2,cmd:"$ python tools/train.py --name ep60_s0 ... epochs=60 patience=20 seed=0",ch:"Train lâu hơn; dừng sớm nếu 20 epoch không cải thiện.",h:"chưa hội tụ",w:"mAP ở epoch cuối còn tăng không",t:"Mặc định patience=100 với epochs=100: early stopping không bao giờ kích hoạt."},
  {id:"reg",g:"Regularization",n:"Weight decay / dropout",c:1,cmd:"$ python tools/train.py --name wd_s0 ... weight_decay=0.001 seed=0",ch:"Phạt trọng số lớn mạnh hơn. Ultralytics scale wd theo batch·accumulate/nbs.",h:"overfit",w:"khoảng cách train–val loss",t:"Không có overfit thì regularization thường không giúp."},
- {id:"img",g:"Độ phân giải",n:"imgsz lớn hơn",c:1.6,cmd:"$ python tools/train.py --name img800_s0 ... imgsz=800 seed=0",ch:"Ảnh lớn hơn: vật nhỏ nhiều pixel hơn. Chi phí ~ imgsz².",h:"vật nhỏ ban đêm bị mất chi tiết",w:"recall vật nhỏ, ms/ảnh",t:"Đánh giá ở cùng imgsz với lúc train (evaluate.py tự lấy từ checkpoint)."},
+ {id:"img",g:"Độ phân giải",n:"imgsz lớn hơn",c:1.6,cmd:"$ python tools/train.py --name img800_s0 ... imgsz=800 seed=0",ch:"Ảnh lớn hơn: vật nhỏ nhiều pixel hơn. Chi phí ~ imgsz².",h:"vật nhỏ bị mất chi tiết",w:"recall vật nhỏ, ms/ảnh",t:"Đánh giá ở cùng imgsz với lúc train (evaluate.py tự lấy từ checkpoint)."},
  {id:"tune",g:"Tune",n:"Sàng lọc rồi xác nhận",c:3,cmd:"<span class=\"d\"># 6 cấu hình × 40% epoch × 1 seed, rồi 2 ứng viên × đủ epoch × 2 seed</span>\n<span class=\"d\"># xem trang Ngân sách GPU</span>",ch:"Một kế hoạch tune nhỏ thay cho model.tune() (300 lần train).",h:"có cấu hình tốt hơn mặc định trong ngân sách của bạn",w:"xếp hạng ở vòng sàng lọc có giữ ở vòng xác nhận không",t:"Không bao giờ tune trên test. Ghi tổng giờ GPU đã tiêu."},
  {id:"speed",g:"Tốc độ",n:"Chạy nhanh để thử nhiều hơn",c:.7,cmd:"$ python tools/train.py --name fast_s0 ... batch=32 cache=ram workers=4 seed=0",ch:"Batch lớn hơn, cache ảnh vào RAM, nhiều worker.",h:"GPU đang chờ dữ liệu",w:"phút/epoch (và mAP không đổi đáng kể: batch đổi thì LR hiệu dụng đổi)",t:"Trên M4, channels_last chậm hơn (×0.71 đo trong bài giảng). Đo trước khi bật mẹo nào."},
 ];
@@ -338,9 +306,9 @@ function lrCurve(kind,E,W,lrf,decay){const f=lrShape(kind,E,lrf,decay),wmax=Math
     cvs.forEach(c=>{const g=c.getContext("2d");const H=Math.round(c.width*src.height/src.width);c.height=H;const k=1+(r()*2-1)*v;g.filter=`brightness(${k.toFixed(3)})`;g.drawImage(src,0,0,c.width,H);g.filter="none";
       g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,H-18,58,18);g.fillStyle="#fff";g.font="12px ui-monospace,Menlo,monospace";g.fillText("×"+k.toFixed(2),5,H-5)})}
   function table(){const text=$("#aText").checked,up=$("#aUp").checked,v=+$("#aV").value;
-    const R=[["hsv_v",`${v.toFixed(2)}`,v>=.6?["ok","hợp với đêm"]:["try","thử 0.6–0.8"]],["hsv_s","0.7","ok"],["fliplr","0.5",text?["bad","tắt: lật chữ / hướng"]:["ok","an toàn"]],["flipud","0.0",up?["try","thử 0.5"]:["ok","giữ 0"]],["degrees","0.0",up?["try","thử 10–180"]:["ok","giữ 0"]],["mosaic","1.0",["ok","tắt 10 epoch cuối (close_mosaic)"]],["mixup","0.0",["try","thử 0.1 nếu overfit"]],["erasing","0.4",["ok","chỉ cho classify"]]];
+    const R=[["hsv_v",`${v.toFixed(2)}`,v>=.6?["try","rộng: cần giả thuyết"]:["ok","mặc định 0.4"]],["hsv_s","0.7","ok"],["fliplr","0.5",text?["bad","tắt: lật chữ / hướng"]:["ok","an toàn"]],["flipud","0.0",up?["try","thử 0.5"]:["ok","giữ 0"]],["degrees","0.0",up?["try","thử 10–180"]:["ok","giữ 0"]],["mosaic","1.0",["ok","tắt 10 epoch cuối (close_mosaic)"]],["mixup","0.0",["try","thử 0.1 nếu overfit"]],["erasing","0.4",["ok","chỉ cho classify"]]];
     $("#aTable").innerHTML=`<div class="aug" style="font-weight:700;color:var(--ink3);font-size:calc(var(--u)*.85)"><span>tham số</span><span>giá trị</span><span>với bài của bạn</span></div>`+R.map(([k,d,s])=>{const[cls,t]=Array.isArray(s)?s:[s,"an toàn"];return`<div class="aug"><code>${k}</code><span class="mono">${d}</span><span class="v ${cls}">${t}</span></div>`}).join("");
-    const args=[`hsv_v=${Math.max(v,.6).toFixed(1)}`];if(text)args.push("fliplr=0");if(up)args.push("flipud=0.5 degrees=15");
+    const args=[`hsv_v=${v.toFixed(2)}`];if(text)args.push("fliplr=0");if(up)args.push("flipud=0.5 degrees=15");
     setTerm($("#aCmd"),`$ python tools/train.py --name aug_s0 data=... ${args.join(" ")} seed=0`);draw()}
   ["aText","aUp"].forEach(i=>$("#"+i).addEventListener("change",table));$("#aV").addEventListener("input",table);table()})();
 
@@ -354,7 +322,7 @@ function lrCurve(kind,E,W,lrf,decay){const f=lrShape(kind,E,lrf,decay),wmax=Math
   $("#bUsed").textContent=used.toFixed(1);$("#bRuns").textContent=runs;$("#bLeft").textContent=(budget-used).toFixed(1);$("#bLeft").style.color=used>budget?"var(--bad)":"";
   $("#bPlan").innerHTML=`<span class="lbl">Kế hoạch</span><ol class="small" style="margin:0;padding-left:1.2em">
     <li><b>Baseline</b>: ${S} seed × ${M} phút = ${base} phút</li>
-    <li><b>Sàng lọc</b>: ${K} cấu hình × ${Math.round(F*100)}% epoch × 1 seed = ${Math.round(screen)} phút. Giữ ${C} cấu hình tốt nhất trên val đêm.</li>
+    <li><b>Sàng lọc</b>: ${K} cấu hình × ${Math.round(F*100)}% epoch × 1 seed = ${Math.round(screen)} phút. Giữ ${C} cấu hình tốt nhất trên val.</li>
     <li><b>Xác nhận</b>: ${C} ứng viên × ${S} seed × đủ epoch = ${final} phút. So với baseline bằng compare.py.</li></ol>
     ${used>budget?`<p class="small" style="color:var(--bad);margin:.4em 0 0">Vượt ${(used-budget).toFixed(1)} giờ: bớt cấu hình sàng lọc, hạ % epoch, hoặc 1 ứng viên.</p>`:`<p class="small muted" style="margin:.4em 0 0">Dư ${(budget-used).toFixed(1)} giờ: dành cho run lỗi, chạy lại, và test.</p>`}`}
   ["bH","bM","bK","bF","bC","bS"].forEach(i=>$("#"+i).addEventListener("input",up));up()})();
@@ -382,68 +350,73 @@ const T975=[0,12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23,2.20,2.18,2.16,
 
 /* ================= compare.py quiz ================= */
 const CP=[
- {t:"2 seed (số thật)",out:`$ python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*"
-metric: night.map50_95 (val)   pairs: 2 seeds [0, 1]
-  seed 0:  A 0.2565  B 0.3391  B-A +0.0826
-  seed 1:  A 0.2720  B 0.3365  B-A +0.0645
-mean B-A +0.0736   95% bootstrap CI [+0.0645, +0.0826]   sign-flip p = 0.500 (smallest possible with n=2: 0.500)
-verdict: B better on every resample of these seeds (still: few seeds, val only)`,
-  a:[["Trộn ảnh đêm tăng mAP đêm có ý nghĩa thống kê (p < 0.05).",0,"p = 0.5 — và với 2 seed không thể nhỏ hơn 0.5. Không có kiểm định nào ở đây cho phép nói \"có ý nghĩa thống kê\"."],["Cả hai seed đều tăng (+0.083, +0.065), cùng hướng; với 2 seed đây là bằng chứng về hướng và độ lớn, chưa phải bằng chứng thống kê.",1,"Đúng mức. Bootstrap CI với 2 điểm chỉ là [min, max] của hai hiệu. Ghi thêm: đêm giả cùng bộ lọc với train, và mix có 900 ảnh train (1.5× bước mỗi epoch) — một baseline epochs=18 sẽ tách được hai hiệu ứng."],["Không kết luận được gì, bỏ kết quả này.",0,"Quá khắt khe: hai hiệu cùng dấu và lớn gấp ~4 lần độ dao động giữa hai seed của baseline (0.256 vs 0.272). Báo cáo đúng mức thay vì bỏ — và nhớ cái bẫy: mix có 1.5× số bước train. Báo cáo đúng mức thay vì bỏ."]]},
- {t:"3 seed, nhỏ",out:`metric: night.map50_95 (val)   pairs: 3 seeds [0, 1, 2]
-  seed 0:  A 0.2210  B 0.2290  B-A +0.0080
-  seed 1:  A 0.2290  B 0.2240  B-A -0.0050
-  seed 2:  A 0.2180  B 0.2250  B-A +0.0070
-mean B-A +0.0033   95% bootstrap CI [-0.0050, +0.0080]   sign-flip p = 0.500 (smallest possible with n=3: 0.250)
-verdict: not enough evidence either way: the CI crosses 0 (this is NOT 'the same')`,
-  a:[["WSD không có tác dụng; hai lịch như nhau.",0,"CI cắt 0 nghĩa là chưa đủ bằng chứng, không phải \"bằng nhau\". Với 3 seed, hiệu thật có thể là −0.005 hay +0.008."],["Chưa đủ bằng chứng: trung bình +0.003, một seed ngược dấu, CI [−0.005, +0.008] cắt 0. Muốn biết phải thêm seed hoặc train dài hơn.",1,"Đúng. Thêm: với 12–30 epoch, pha decay của WSD rất ngắn — giải thích vì sao khó thấy khác biệt."],["WSD tốt hơn vì trung bình dương.",0,"Trung bình +0.003 nhỏ hơn độ dao động giữa seed; một seed ngược dấu."]]},
- {t:"đêm ↑ ngày ↓",out:`$ python tools/compare.py --a "runs/base_s*" --b "runs/hsv_s*"
-metric: night.map50_95 (val)  ... mean B-A +0.0310  CI [+0.0220, +0.0400]
-$ python tools/compare.py --a "runs/base_s*" --b "runs/hsv_s*" --metric day.map50_95
-metric: day.map50_95 (val)    ... mean B-A -0.0190  CI [-0.0260, -0.0120]`,
-  a:[["hsv_v=0.7 tốt hơn: đêm +0.03.",0,"Bỏ mất nửa câu chuyện: ngày tụt −0.019 và CI không cắt 0. Đề bài là đêm khá hơn mà ngày không tụt."],["hsv_v=0.7 đổi ngày lấy đêm: đêm +0.031, ngày −0.019, cả hai CI không cắt 0. Có chấp nhận được không tuỳ robot chạy ca nào nhiều hơn; thử hsv_v=0.55 để tìm điểm cân bằng.",1,"Đúng: báo cả hai chiều, nêu đánh đổi, đề xuất bước tiếp."],["Bỏ kỹ thuật này vì ngày tụt.",0,"Có thể, nhưng nên nói rõ đánh đổi trước khi bỏ. Với robot chạy chủ yếu ban đêm, đây có thể là lựa chọn đúng."]]},
+ {t:"2 seed (số thật)",out:`$ python tools/compare.py --a "runs/base_s*" --b "runs/auto_s*"
+metric: map50_95 (val)   pairs: 2 seeds [0, 1]
+  seed 0:  A 0.3785  B 0.3819  B-A +0.0035
+  seed 1:  A 0.3880  B 0.3832  B-A -0.0048
+mean B-A -0.0007   [min, max] of 2 paired differences [-0.0048, +0.0035] (too few seeds for a CI)   sign-flip p = 1.000 (smallest possible with n=2: 0.500)
+verdict: not enough evidence either way: the interval crosses 0 (this is NOT 'the same')`,
+  a:[["optimizer=auto (LR 0.000625) và AdamW lr0=0.002 cho kết quả như nhau.",0,"Khoảng [min, max] cắt 0 nghĩa là chưa đủ bằng chứng, không phải \"bằng nhau\". Với 2 seed, hiệu thật có thể là −0.005, +0.004 hay xa hơn: dữ liệu này không loại được khả năng nào."],["Chưa đủ bằng chứng theo chiều nào: hai seed ngược dấu (+0.0035, −0.0048), [min, max] cắt 0. Với 12 epoch và 2 seed, LR nhỏ hơn ~3× không tạo khác biệt thấy được.",1,"Đúng mức. Ghi thêm: p = 1.000 không có nghĩa \"chắc chắn bằng nhau\"; với 2 seed p nhỏ nhất có thể đã là 0.5. Muốn biết hơn: thêm seed, hoặc quét LR rộng hơn (0.0005 → 0.004) thay vì so hai điểm."],["LR đặt tay tốt hơn, vì run tốt nhất là base_s1 (0.388).",0,"Nhìn run đẹp nhất là winner's curse: base_s1 cao nhất nhưng base_s0 lại thấp nhất trong bốn run. So ghép cặp theo seed, không so run đẹp nhất."]]},
+ {t:"3 seed (minh hoạ)",out:`$ python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*"
+metric: map50_95 (val)   pairs: 3 seeds [0, 1, 2]
+  seed 0:  A 0.4010  B 0.4090  B-A +0.0080
+  seed 1:  A 0.4090  B 0.4040  B-A -0.0050
+  seed 2:  A 0.3980  B 0.4050  B-A +0.0070
+mean B-A +0.0033   [min, max] of 3 paired differences [-0.0050, +0.0080] (too few seeds for a CI)   sign-flip p = 0.500 (smallest possible with n=3: 0.250)
+verdict: not enough evidence either way: the interval crosses 0 (this is NOT 'the same')`,
+  a:[["WSD không có tác dụng; hai lịch như nhau.",0,"Khoảng [min, max] cắt 0 nghĩa là chưa đủ bằng chứng, không phải \"bằng nhau\". Với 3 seed, hiệu thật có thể là −0.005 hay +0.008."],["Chưa đủ bằng chứng: trung bình +0.003, một seed ngược dấu, khoảng [−0.005, +0.008] cắt 0. Muốn biết phải thêm seed hoặc train dài hơn.",1,"Đúng. Thêm: với 12–30 epoch, pha decay của WSD rất ngắn; giải thích vì sao khó thấy khác biệt."],["WSD tốt hơn vì trung bình dương.",0,"Trung bình +0.003 nhỏ hơn độ dao động giữa seed; một seed ngược dấu."]]},
+ {t:"mAP ↑ recall ↓ (minh hoạ)",out:`$ python tools/compare.py --a "runs/base_s*" --b "runs/img800_s*"
+metric: map50_95 (val)   pairs: 5 seeds [0, 1, 2, 3, 4]
+mean B-A +0.0210   95% bootstrap CI [+0.0130, +0.0290]   sign-flip p = 0.062 (smallest possible with n=5: 0.062)
+$ python tools/compare.py --a "runs/base_s*" --b "runs/img800_s*" --metric recall
+metric: recall (val)   pairs: 5 seeds [0, 1, 2, 3, 4]
+mean B-A -0.0180   95% bootstrap CI [-0.0250, -0.0110]   sign-flip p = 0.062 (smallest possible with n=5: 0.062)`,
+  a:[["imgsz=800 tốt hơn: mAP50-95 +0.021.",0,"Bỏ mất nửa câu chuyện: recall tụt −0.018 và CI không cắt 0. Nếu người dùng ở mục 1 sợ bỏ sót, đó là cái giá cần nói ra."],["imgsz=800 tăng mAP50-95 (+0.021) nhưng giảm recall ở ngưỡng max-F1 (−0.018), cả hai CI không cắt 0, và chậm hơn ~1.6×. Bước tiếp: chọn lại ngưỡng trên val cho run này rồi so recall ở cùng precision.",1,"Đúng: báo cả hai chiều và chi phí, rồi đề xuất bước tiếp kiểm được. Recall trong eval_val.json là ở ngưỡng max-F1, nên đổi ngưỡng có thể lấy lại một phần recall."],["Bỏ kỹ thuật này vì recall tụt.",0,"Có thể, nhưng nên nói rõ đánh đổi trước khi bỏ. Recall ở đây đo tại ngưỡng max-F1 của từng run; chọn ngưỡng thấp hơn trên val có thể lấy lại recall mà vẫn giữ phần mAP tăng."]]},
 ];
 (function(){let ci=0;segment($("#cpCase"),CP.map((c,i)=>[i,c.t]),0,k=>{ci=k;render()});
   function render(){const c=CP[ci];$("#cpOut").textContent=c.out;const A=$("#cpAns");A.innerHTML="";$("#cpWhy").innerHTML=`<p class="muted">Chọn một câu.</p>`;
     c.a.forEach(([t,ok,why])=>{const b=h(`<button type="button">${t}</button>`);b.onclick=()=>{$$("button",A).forEach(x=>x.className="");b.classList.add(ok?"right":"wrong");$("#cpWhy").innerHTML=`<span class="lbl" style="--c:${ok?"var(--ok)":"var(--bad)"}">${ok?"Câu này":"Chưa đúng"}</span><p>${why}</p>`};A.appendChild(b)})}
   render()})();
 
-/* ================= threshold (real demo numbers) ================= */
-(function(){const D=DATA.demo;if(!D){$("#thNote").textContent="Thiếu dữ liệu mẫu (guide/_src/demo.json).";return}
+/* ================= threshold (real demo numbers, one val) ================= */
+(function(){const D=DATA.demo;if(!D||!D.val){$("#thNote").textContent="Thiếu dữ liệu mẫu (guide/_src/data/demo.json).";return}
   $("#thRun").textContent=D.run;$("#thSrc").textContent=D.src;
-  const conf=D.day.conf;const at=(c,k,t)=>{let i=0;while(i<conf.length-1&&conf[i]<t)i++;return c[k][i]};
-  const f1=c=>c.precision.map((p,i)=>2*p*c.recall[i]/(p+c.recall[i]+1e-16));
-  const argmax=a=>a.reduce((bi,v,i)=>v>a[bi]?i:bi,0);
+  const V=D.val,conf=V.conf;const at=(k,t)=>{let i=0;while(i<conf.length-1&&conf[i]<t)i++;return V[k][i]};
+  const f1=V.precision.map((p,i)=>2*p*V.recall[i]/(p+V.recall[i]+1e-16));
+  const ok=i=>conf[i]>=0.05;
+  const iF1=f1.reduce((bi,v,i)=>ok(i)&&v>f1[bi]?i:bi,conf.findIndex(c=>c>=0.05));
   function draw(){const t=+$("#thC").value;$("#thCO").textContent=t.toFixed(2);
     const svg=$("#thPlot");const P=plot(svg,{xmin:0,xmax:1,ymin:0,ymax:1.02,xt:[0,.2,.4,.6,.8,1],yt:[0,.25,.5,.75,1],xlab:"ngưỡng confidence · val, trung bình các lớp",pad:[46,14,40,38]});
-    const pts=(c,k)=>conf.map((x,i)=>[x,c[k][i]]);
-    P.line(pts(D.day,"recall"),{stroke:"var(--s4)"});P.line(pts(D.day,"precision"),{stroke:"var(--s4)","stroke-dasharray":"6 4","stroke-width":1.8});
-    P.line(pts(D.night,"recall"),{stroke:"var(--ink)"});P.line(pts(D.night,"precision"),{stroke:"var(--ink)","stroke-dasharray":"6 4","stroke-width":1.8});
+    const pts=a=>conf.map((x,i)=>[x,a[i]]);
+    P.line(pts(V.recall),{stroke:"var(--s4)"});P.line(pts(V.precision),{stroke:"var(--s5)","stroke-dasharray":"6 4","stroke-width":2.2});P.line(pts(f1),{stroke:"var(--ink3)","stroke-width":1.6});
+    el("line",{x1:P.X(.25),x2:P.X(.25),y1:P.T,y2:P.Y(0),stroke:"var(--ink3)","stroke-width":1.2,"stroke-dasharray":"2 4"},svg);
+    el("text",{x:P.X(.25)+4,y:P.Y(.06)},svg,"0.25 mặc định");
     el("line",{x1:P.X(t),x2:P.X(t),y1:P.T,y2:P.Y(0),stroke:"var(--c)","stroke-width":2.5},svg);
-    [["recall ngày","var(--s4)",""],["precision ngày","var(--s4)","6 4"],["recall đêm","var(--ink)",""],["precision đêm","var(--ink)","6 4"]].forEach(([n,c,d],i)=>{const x=50+i*145;el("line",{x1:x,x2:x+28,y1:14,y2:14,stroke:c,"stroke-width":2.5,"stroke-dasharray":d},svg);el("text",{x:x+34,y:18},svg,n)});
-    const rd=at(D.day,"recall",t),rn=at(D.night,"recall",t),pd=at(D.day,"precision",t),pn=at(D.night,"precision",t);
-    $("#thRD").textContent=fmt(rd);$("#thRN").textContent=fmt(rn);$("#thPD").textContent=fmt(pd);$("#thPN").textContent=fmt(pn);
-    $("#thNote").innerHTML=`<b class="k">Ở ngưỡng ${t.toFixed(2)}</b>Ban đêm model bỏ sót <b>${pct(1-rn)}</b> vật (ban ngày ${pct(1-rd)}). ${rn<rd-.1?"Cùng một ngưỡng, hai thế giới: ngưỡng chọn ban ngày làm robot mù hơn ban đêm.":"Khoảng cách ngày–đêm ở ngưỡng này nhỏ."}`}
+    [["recall","var(--s4)",""],["precision","var(--s5)","6 4"],["F1","var(--ink3)",""]].forEach(([n,c,d],i)=>{const x=50+i*150;el("line",{x1:x,x2:x+28,y1:14,y2:14,stroke:c,"stroke-width":2.5,"stroke-dasharray":d},svg);el("text",{x:x+34,y:18},svg,n)});
+    const r=at("recall",t),p=at("precision",t),r0=at("recall",.25),p0=at("precision",.25);
+    $("#thR").textContent=fmt(r);$("#thP").textContent=fmt(p);$("#thR0").textContent=fmt(r0);$("#thP0").textContent=fmt(p0);
+    $("#thNote").innerHTML=`<b class="k">Ở ngưỡng ${t.toFixed(2)}</b>Model bỏ sót <b>${pct(1-r)}</b> vật trên val, và <b>${pct(1-p)}</b> box nó báo ra là sai. ${t<.2?"Ngưỡng thấp: ít bỏ sót hơn, nhưng nhiều báo nhầm hơn. Hợp khi bỏ sót đắt hơn báo nhầm.":t>.5?"Ngưỡng cao: box báo ra gần như đúng, nhưng bỏ sót nhiều. Hợp khi báo nhầm đắt hơn.":"Vùng giữa: F1 tốt nhất nằm quanh đây. F1 là một lựa chọn phân tích, không phải luật an toàn."} Chọn trên val, ghi quy tắc vào REPORT, rồi mới chạm test.`}
   const setT=v=>{$("#thC").value=v;draw()};
-  $("#thF1D").onclick=()=>setT(conf[argmax(f1(D.day))]);$("#thF1N").onclick=()=>setT(conf[argmax(f1(D.night))]);
-  $("#thR45").onclick=()=>{let i=conf.length-1;while(i>0&&D.night.recall[i]<.45)i--;setT(conf[i])};
+  $("#thF1").onclick=()=>setT(conf[iF1]);$("#thDef").onclick=()=>setT(.25);
+  $("#thR60").onclick=()=>{let i=conf.length-1;while(i>0&&V.recall[i]<.6)i--;setT(conf[i])};
   $("#thC").addEventListener("input",draw);draw();redraws.push(draw)})();
 
 /* ================= report sections ================= */
 const RP=[
- ["1 Bài toán và dữ liệu","Dữ liệu nào, chia theo gì, đêm thật hay giả, ai chịu hậu quả khi bỏ sót?","construction-ppe, 600/200/200, chia ngẫu nhiên theo ảnh (mỗi ảnh một nguồn riêng; kiểm 20 cặp ảnh gần giống nhau bằng mắt, không thấy trùng cảnh). Đêm giả: make_night.py strength 1.0. Robot kho đêm: bỏ sót người = nguy hiểm, nên ưu tiên recall lớp Person.","\"Dùng dataset có sẵn, chia 80/20.\""],
- ["2 Baseline","Lệnh, LR thật sự, phút/run, số ngày và đêm.","yolo26n, 30 epoch, 640, batch 16, AdamW lr 0.002 (auto sẽ chọn 0.000625 với nc = 12). 14 phút trên T4. Val ngày 0.41, đêm 0.22.","\"mAP 0.41.\""],
- ["3 Chẩn đoán","Đường cong + ảnh sai → giả thuyết.","Ngày phẳng từ epoch 22; đêm phẳng ở 0.22 (hình). 15 ảnh đêm sai: 11 là người áo tối / xa, 3 là vùng chói đèn. Giả thuyết: (1) train thiếu ảnh tối, (2) nhiễu che chi tiết vật nhỏ.","\"Đêm tối nên model kém.\""],
- ["4 Thí nghiệm","Bảng: mỗi run đổi một thứ; cả kỹ thuật thất bại.","5 dòng: base, mix, hsv, lpft, wsd. WSD: +0.003 đêm, nằm trong dao động seed: ghi \"không thấy tác dụng ở 30 epoch\" thay vì bỏ dòng.","Bảng chỉ có run thắng."],
- ["5 So sánh công bằng","compare.py ≥ 2 seed, đêm và ngày, đọc đúng.","mix vs base, 3 seed: đêm +0.071 [+0.058, +0.083]; ngày −0.004 [−0.011, +0.002]. Ba seed đều cùng hướng; p nhỏ nhất có thể là 0.25 nên không nói \"có ý nghĩa thống kê\".","\"mix hơn base 0.07 (p < 0.05)\" với 2 seed."],
- ["6 Ngưỡng cho ca đêm","Quy tắc, ngưỡng ngày vs đêm, recall đêm ở mỗi ngưỡng.","Quy tắc: recall đêm ≥ 0.45. Ngưỡng chọn trên val ngày (F1) 0.38 → recall đêm 0.52. Chọn trên val đêm: 0.19 → recall đêm 0.70, precision 0.61. Đề xuất: robot đổi ngưỡng theo giờ.","\"Dùng 0.5 như mặc định.\""],
- ["7 Test","Model + ngưỡng đã chốt; số lần chạy test.","mix_s0 + ngưỡng 0.19: test đêm recall 0.66, mAP 0.27 (val 0.29). Chạy test 1 lần (TEST_LOG). Thấp hơn val một chút: đúng như kỳ vọng sau khi chọn trên val.","Số test được báo nhưng TEST_LOG có 5 dòng."],
- ["8 Hạn chế","Đêm giả, ít seed, ít ảnh, một nguồn…","Đêm giả: train và test cùng bộ lọc → cải thiện có thể là học thuộc bộ lọc. Chưa có ảnh đêm thật. 3 seed. Nếu có 200 ảnh đêm thật: dùng 50 làm test đêm thật trước, rồi mới train.","\"Không có hạn chế.\""],
+ ["1 Bài toán và dữ liệu","Dữ liệu nào, chia theo gì, ai dùng model, lỗi nào đắt hơn?","construction-ppe (CC BY 4.0), 600/200/200, chia ngẫu nhiên theo ảnh (mỗi ảnh một nguồn riêng; kiểm 20 cặp ảnh gần giống nhau bằng mắt, không thấy trùng cảnh). Người dùng: đội an toàn công trường; bỏ sót người không đội mũ (no_helmet) đắt hơn báo nhầm, nên ưu tiên recall lớp đó.","\"Dùng dataset có sẵn, chia 80/20.\""],
+ ["2 Baseline","Lệnh, LR thật sự, phút/run, số trên val.","yolo26n, 30 epoch, 640, batch 16, AdamW lr 0.002 (auto sẽ chọn 0.000625 với nc = 12). 14 phút trên T4. Val mAP50-95 0.41, mAP50 0.62, recall 0.56.","\"mAP 0.41.\""],
+ ["3 Chẩn đoán","Đường cong + ảnh sai → giả thuyết.","mAP val còn tăng ở epoch 30 (hình), val loss chưa tăng lại: chưa hội tụ, chưa overfit. 15 ảnh sai: 9 là găng tay / kính (vật nhỏ), 4 là người bị che, 2 nhãn thiếu. Giả thuyết: (1) chưa đủ epoch, (2) imgsz 640 làm mất chi tiết vật nhỏ.","\"Dữ liệu khó nên model kém.\""],
+ ["4 Thí nghiệm","Bảng: mỗi run đổi một thứ; cả kỹ thuật thất bại.","5 dòng: base, ep60, img800, hsv, wsd. WSD: +0.003, nằm trong dao động seed: ghi \"không thấy tác dụng ở 30 epoch\" thay vì bỏ dòng.","Bảng chỉ có run thắng."],
+ ["5 So sánh công bằng","compare.py ≥ 2 seed, metric chính và một metric thứ hai, đọc đúng.","ep60 vs base, 3 seed: mAP50-95 +0.028 [+0.021, +0.034] (min, max), recall +0.012 [−0.004, +0.020]. Ba seed cùng hướng cho mAP; recall cắt 0 nên chưa nói được gì về recall. p nhỏ nhất có thể là 0.25 nên không nói \"có ý nghĩa thống kê\".","\"ep60 hơn base 0.03 (p < 0.05)\" với 2 seed."],
+ ["6 Ngưỡng","Quy tắc, ngưỡng chọn trên val, so với mặc định 0.25.","Quy tắc: recall ≥ 0.6 vì bỏ sót đắt hơn (mục 1). Trên val: ngưỡng 0.13 → P 0.62, R 0.60. Mặc định 0.25 → P 0.77, R 0.56. F1 tốt nhất ở 0.29 (P 0.80, R 0.55) để tham khảo.","\"Dùng 0.5 như mặc định.\""],
+ ["7 Test","Model + ngưỡng đã chốt; số lần chạy test.","ep60_s0 + ngưỡng 0.13: test mAP50-95 0.40 (val 0.42), recall 0.58. Chạy test 1 lần (TEST_LOG). Thấp hơn val một chút: đúng như kỳ vọng sau khi chọn trên val.","Số test được báo nhưng TEST_LOG có 5 dòng."],
+ ["8 Hạn chế","Ít seed, ít epoch, ít ảnh, một nguồn…","3 seed; val 200 ảnh đã dùng để chọn nhiều lần; một nguồn dữ liệu nên chưa biết model chịu được camera khác không. Nếu có thêm 500 ảnh có nhãn: vẽ learning curve (mAP theo số ảnh) trước, rồi mới quyết định thu thêm hay đổi model.","\"Không có hạn chế.\""],
  ["9 Cách chạy lại","Lệnh từ repo sạch đến bảng.","Khối lệnh copy được, đúng thứ tự, kèm phiên bản Python/torch/ultralytics và GPU.","\"Chạy notebook.\" (notebook nào, ô nào?)"],
 ];
 (function(){const S=$("#rpSecs");RP.forEach((r,i)=>{const b=h(`<button type="button">${r[0]}</button>`);b.onclick=()=>{$$("button",S).forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#rpAsk").textContent=r[1];$("#rpG").textContent=r[2];$("#rpW").textContent=r[3]};S.appendChild(b);if(!i)b.click()})})();
 
 /* ================= rubric self-score ================= */
-const RB=[["Baseline và dữ liệu",15,"split sạch, số ngày + đêm, LR thật sự, chạy lại được"],["Chẩn đoán",15,"đọc đúng đường cong, ảnh lỗi đêm, giả thuyết kiểm được"],["Kỹ thuật",30,"≥ 3, mỗi cái một giả thuyết, đổi một thứ, ghi cả thất bại, biết chi phí"],["So sánh công bằng",25,"≥ 2 seed ghép cặp, đọc CI đúng, ngày + đêm, ngưỡng val đêm, test một lần"],["Report, chạy lại được",15,"đủ mục, hình, log khớp bảng, mục 9 chạy được"],["Bonus",10,"đêm thật, ≥ 3 seed, tune có kế hoạch, kỹ thuật ngoài menu, INT8 + recall đêm"]];
+const RB=[["Baseline và dữ liệu",15,"split sạch, số trên val, LR thật sự, chạy lại được"],["Chẩn đoán",15,"đọc đúng đường cong, ảnh lỗi trên val, giả thuyết kiểm được"],["Kỹ thuật",30,"≥ 3, mỗi cái một giả thuyết, đổi một thứ, ghi cả thất bại, biết chi phí"],["So sánh công bằng",25,"≥ 2 seed ghép cặp, đọc khoảng đúng, metric thứ hai, ngưỡng trên val, test một lần"],["Report, chạy lại được",15,"đủ mục, hình, log khớp bảng, mục 9 chạy được"],["Bonus",10,"≥ 3 seed, learning curve, tune có kế hoạch, kỹ thuật ngoài menu, INT8 + recall"]];
 const CAPS=["Dùng test để chọn epoch / ngưỡng / kỹ thuật / seed","Số trong report không có log tương ứng","\"Kỹ thuật tốt nhất\" dựa trên một run, không có baseline cùng seed"];
 (function(){const R=$("#rbRows"),saved=store.get("rubric",{});
   RB.forEach(([n,m,d],i)=>{const row=h(`<div class="row"><span><b>${n}</b> <span class="muted">/ ${m}</span><small>${d}</small></span><input type="range" min="0" max="${m}" step="1" value="${saved["r"+i]??Math.round(m*.6)}"><output></output></div>`);R.appendChild(row);$("input",row).addEventListener("input",up)});
@@ -453,7 +426,7 @@ const CAPS=["Dùng test để chọn epoch / ngưỡng / kỹ thuật / seed","S
     $("#rbTotal").textContent=fin;$("#rbTotal").style.color=cap?"var(--bad)":"";$("#rbCapNote").textContent=cap?`bị trần 50 (không trần: ${t})`:"trên 110 (100 + 10 bonus)";store.set("rubric",s)}up()})();
 
 /* ================= checklist ================= */
-const CK=["Baseline: lệnh + số ngày + số đêm + LR thật sự","Đường cong đã xem, ảnh đêm sai đã xem (≥ 10 ảnh)","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mọi run trong bảng có results.csv + run.json + eval_val.json","Baseline và kỹ thuật chốt có ≥ 2 seed ghép cặp (_s0, _s1)","compare.py cho đêm và cho ngày","Ngưỡng chọn trên val đêm (calibrate.py)","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói về đêm giả vs đêm thật","Không có .pt, không có data/ trong commit","python verify.py → ĐỦ ĐỂ NỘP"];
+const CK=["Baseline: lệnh + số trên val + LR thật sự","Đường cong đã xem, ảnh val sai đã xem (≥ 10 ảnh)","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mọi run trong bảng có results.csv + run.json + eval_val.json","Baseline và kỹ thuật chốt có ≥ 2 seed ghép cặp (_s0, _s1)","compare.py cho metric chính và một metric thứ hai (vd. recall)","Ngưỡng chọn trên val (calibrate.py), có quy tắc","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói thật: ít seed, val nhỏ, một nguồn","Không có .pt, không có data/ trong commit","python verify.py → ĐỦ ĐỂ NỘP"];
 (function(){const L=$("#ckList"),s=store.get("ck",{});CK.forEach((t,i)=>{const l=h(`<label class="check"><input type="checkbox" ${s[i]?"checked":""}> <span>${t}</span></label>`);L.appendChild(l);$("input",l).addEventListener("change",up)});
   function up(){const st={};let n=0;$$("input",L).forEach((x,i)=>{st[i]=x.checked;if(x.checked)n++});store.set("ck",st);$("#ckN").textContent=`${n}/${CK.length}`}up()})();
 
@@ -466,10 +439,9 @@ const FIX=[
  ["Can't pickle local object / DataLoader worker exited","Dataset tự viết phải định nghĩa ở mức module (không trong hàm); hoặc <code>workers=0</code>. Hay gặp trên macOS/Windows (start method spawn)."],
  ["Colab ngắt giữa chừng","Link <code>runs/</code> vào Drive (trang Chạy ở đâu). Tiếp tục: <code>yolo train resume model=runs/&lt;tên&gt;/weights/last.pt</code>."],
  ["mAP = 0 suốt quá trình train","Mở <code>runs/&lt;tên&gt;/train_batch0.jpg</code> và <code>val_batch0_labels.jpg</code>: box có đúng chỗ không? Kiểm <code>names</code> trong data.yaml, đường dẫn labels/ cạnh images/."],
- ["evaluate.py: no data_night.yaml","Chạy <code>tools/make_night.py --data ...</code> trước, cho đúng dataset."],
  ["compare.py: no paired seeds","Đặt tên run kết thúc bằng <code>_s0</code>, <code>_s1</code>… và chạy <code>evaluate.py</code> cho từng run."],
  ["Kết quả khác nhau dù cùng seed","Bình thường trên GPU (thuật toán không tất định của cuDNN, AMP). Đó là lý do cần nhiều seed và so sánh ghép cặp."],
- ["Dataset images not found / missing path","data.yaml do prepare_data.py ghi đường dẫn tuyệt đối. Chuyển repo sang máy hoặc thư mục khác (Colab ↔ laptop) → chạy lại prepare_data.py và make_night.py."],
+ ["Dataset images not found / missing path","data.yaml do prepare_data.py ghi đường dẫn tuyệt đối. Chuyển repo sang máy hoặc thư mục khác (Colab ↔ laptop) → chạy lại prepare_data.py."],
  ["AGPL là gì, có sao không?","Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho học tập thì được; phân phối sản phẩm hoặc chạy dịch vụ dùng chúng thì phải công bố mã nguồn theo AGPL hoặc mua license."],
 ];
 (function(){const L=$("#fixList");const a=document.createElement("div"),b=document.createElement("div");L.appendChild(a);L.appendChild(b);

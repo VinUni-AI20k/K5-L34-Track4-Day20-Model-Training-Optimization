@@ -1,7 +1,7 @@
 """Is B really better than A? Paired comparison over seeds.
 
     python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*"
-    python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric day.map50_95
+    python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric map50
 
 Runs are paired by their seed suffix (_s0, _s1, ...), so each seed of A meets the same seed of B: the same
 data order and the same initial head, so the difference is mostly the technique, not the luck of the draw.
@@ -43,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a", required=True, help='baseline runs, glob, e.g. "runs/base_s*"')
     ap.add_argument("--b", required=True, help='technique runs, glob, e.g. "runs/wsd_s*"')
-    ap.add_argument("--metric", default="night.map50_95", help="key path inside eval_<split>.json")
+    ap.add_argument("--metric", default="map50_95", help="key path inside eval_<split>.json, e.g. map50 or acc")
     ap.add_argument("--split", default="val")
     ap.add_argument("--boot", type=int, default=10000)
     a = ap.parse_args()
@@ -62,14 +62,19 @@ def main():
     print(f"metric: {a.metric} ({a.split})   pairs: {len(d)} seeds {seeds}")
     for s in seeds:
         print(f"  seed {s}:  A {A[s]:.4f}  B {B[s]:.4f}  B-A {B[s] - A[s]:+.4f}")
-    print(f"mean B-A {d.mean():+.4f}   95% bootstrap CI [{lo:+.4f}, {hi:+.4f}]   sign-flip p = {p:.3f} "
+    if len(d) < 5:  # a percentile bootstrap of <5 values is just their spread, not a 95% CI
+        lo, hi = float(d.min()), float(d.max())
+        span = f"[min, max] of {len(d)} paired differences [{lo:+.4f}, {hi:+.4f}] (too few seeds for a CI)"
+    else:
+        span = f"95% bootstrap CI [{lo:+.4f}, {hi:+.4f}]"
+    print(f"mean B-A {d.mean():+.4f}   {span}   sign-flip p = {p:.3f} "
           f"(smallest possible with n={len(d)}: {2 / 2 ** len(d):.3f})")
     if lo > 0:
-        verdict = "B better on every resample of these seeds (still: few seeds, val only)"
+        verdict = ("B better on every seed pair (few seeds: not proof; add seeds, then test once)" if len(d) < 5 else "B better on every resample of these seeds (val only)")
     elif hi < 0:
         verdict = "B worse"
     else:
-        verdict = "not enough evidence either way: the CI crosses 0 (this is NOT 'the same')"
+        verdict = "not enough evidence either way: the interval crosses 0 (this is NOT 'the same')"
     print("verdict:", verdict)
     name = f"compare_{Path(a.a).name.rstrip('*').rstrip('_s')}_vs_{Path(a.b).name.rstrip('*').rstrip('_s')}"
     write_json({"metric": a.metric, "split": a.split, "seeds": seeds, "a": [A[s] for s in seeds],

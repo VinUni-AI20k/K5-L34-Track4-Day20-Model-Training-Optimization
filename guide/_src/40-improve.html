@@ -14,7 +14,7 @@
     #menu .plan{display:flex;flex-wrap:wrap;gap:.4em;min-height:2em}
     #menu .plan .chip{cursor:pointer}
   </style>
-  <div class="head"><div><div class="kick"><b>10</b>Bước 3</div><h2>Chọn ≥ 3 kỹ thuật, mỗi cái trả lời một giả thuyết</h2>
+  <div class="head"><div><div class="kick"><b>09</b>Bước 3</div><h2>Chọn ≥ 3 kỹ thuật, mỗi cái trả lời một giả thuyết</h2>
     <p class="lede">Bấm một ô để xem lệnh, thứ nó thay đổi, cái cần nhìn sau khi chạy, và cái bẫy. "Thêm vào kế hoạch" để giữ lại (lưu trong trình duyệt).</p></div></div>
   <div class="wrap">
     <div class="col" style="min-height:0"><div class="chips" id="mGroups"></div><div class="tiles" id="mTiles"></div></div>
@@ -31,7 +31,7 @@
     #lr .ctl{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}
     #lr .ctl .range{grid-template-columns:7em 1fr 3.8em}
   </style>
-  <div class="head"><div><div class="kick"><b>11</b>Bước 3</div><h2>Learning rate theo thời gian: vẽ trước khi chạy</h2>
+  <div class="head"><div><div class="kick"><b>10</b>Bước 3</div><h2>Learning rate theo thời gian: vẽ trước khi chạy</h2>
     <p class="lede">Công thức giống hệt <code>tools/train.py</code> và <code>trainer.py</code> của Ultralytics 8.4.226. Đường mờ là mặc định (linear) để so.</p></div></div>
   <div class="wrap">
     <div class="col"><svg class="plot" id="lrPlot" viewBox="0 0 640 330"></svg>
@@ -50,7 +50,7 @@
   </div>
 </section>
 
-<section class="board" id="aug" data-sec="s1" data-group="3 · Cải tiến" data-title="Augmentation cho ca đêm" style="--c:var(--s1);--ct:var(--s1t)">
+<section class="board" id="aug" data-sec="s1" data-group="3 · Cải tiến" data-title="Augmentation: nhãn có còn đúng?" style="--c:var(--s1);--ct:var(--s1t)">
   <style>
     #aug .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}
     #aug .samples{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.35)}
@@ -61,7 +61,7 @@
     #aug .v{font:700 calc(var(--u)*.85) var(--f-mono);padding:.2em .5em;border-radius:.35em}
     #aug .v.ok{background:var(--okt);color:var(--ok)}#aug .v.bad{background:var(--badt);color:var(--bad)}#aug .v.try{background:var(--warnt);color:var(--warn)}
   </style>
-  <div class="head"><div><div class="kick"><b>12</b>Bước 3</div><h2>Mỗi augmentation là một lời khẳng định: "nhãn không đổi khi…"</h2>
+  <div class="head"><div><div class="kick"><b>11</b>Bước 3</div><h2>Mỗi augmentation là một lời khẳng định: "nhãn không đổi khi…"</h2>
     <p class="lede">Trả lời hai câu về bài của bạn; bảng cho biết augmentation nào an toàn, nên thử, hay đang dạy nhãn sai. Hàng ảnh dưới là 8 mẫu <code>hsv_v</code> ngẫu nhiên.</p></div></div>
   <div class="wrap">
     <div class="col">
@@ -71,7 +71,7 @@
       </div>
       <div class="range"><span>hsv_v</span><input id="aV" type="range" min="0" max="0.9" step="0.05" value="0.4"><output id="aVO"></output></div>
       <div class="samples" id="aSamples"></div>
-      <p class="toy">Ultralytics nhân kênh V (độ sáng) với hệ số ngẫu nhiên trong [1 − hsv_v, 1 + hsv_v]. Mặc định 0.4: ảnh tối nhất trong train chỉ còn 60% độ sáng; ảnh đêm giả ở strength 1 tối hơn nhiều.</p>
+      <p class="toy">Ultralytics nhân kênh V (độ sáng) với hệ số ngẫu nhiên trong [1 − hsv_v, 1 + hsv_v]. Mặc định 0.4: ảnh tối nhất trong train còn 60% độ sáng. Camera nơi triển khai gặp ánh sáng rộng hơn thế (trong nhà, ngược sáng, chiều tối)? Đó là giả thuyết để thử, và val của bạn phải có những ảnh đó thì mới đo được.</p>
     </div>
     <div class="col"><div id="aTable"></div><pre class="term" id="aCmd"></pre></div>
   </div>
@@ -86,7 +86,7 @@
     #budget .bar i{display:grid;place-items:center;font:700 calc(var(--u)*.85) var(--f-mono);color:#fff;font-style:normal;white-space:nowrap;overflow:hidden}
     #budget .over{background:repeating-linear-gradient(45deg,var(--bad),var(--bad) 6px,var(--badt) 6px,var(--badt) 12px)}
   </style>
-  <div class="head"><div><div class="kick"><b>13</b>Bước 3</div><h2>4 giờ GPU mua được bao nhiêu thí nghiệm?</h2>
+  <div class="head"><div><div class="kick"><b>12</b>Bước 3</div><h2>4 giờ GPU mua được bao nhiêu thí nghiệm?</h2>
     <p class="lede">Sàng lọc rẻ (1 seed, ít epoch), rồi xác nhận đắt (đủ epoch, ≥ 2 seed) cho vài ứng viên. Kéo và xem kế hoạch có vừa không.</p></div></div>
   <div class="wrap">
     <div class="col"><div class="ctl">

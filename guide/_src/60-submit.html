@@ -12,7 +12,7 @@
     #report .ex b.k{display:block;font:700 calc(var(--u)*.85)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5em}
     #report .ex .g b.k{color:var(--ok)}#report .ex .w b.k{color:var(--bad)}
   </style>
-  <div class="head"><div><div class="kick"><b>18</b>Nộp</div><h2>Chín mục REPORT, mỗi mục một ví dụ tốt và một ví dụ chưa đạt</h2>
+  <div class="head"><div><div class="kick"><b>17</b>Nộp</div><h2>Chín mục REPORT, mỗi mục một ví dụ tốt và một ví dụ chưa đạt</h2>
     <p class="lede">Ví dụ là bịa nhưng thực tế. Số trong ví dụ không phải đáp án cho dữ liệu của bạn.</p></div></div>
   <div class="wrap"><div class="secs" id="rpSecs"></div><div class="col"><p id="rpAsk" style="margin:0;font-size:calc(var(--u)*1.15)"></p><div class="ex"><div class="g"><b class="k">Làm tốt</b><span id="rpG"></span></div><div class="w"><b class="k">Chưa đạt</b><span id="rpW"></span></div></div></div></div>
 </section>
@@ -26,7 +26,7 @@
     #rubric .row output{font:700 calc(var(--u)*1.1) var(--f-mono);text-align:right}
     #rubric .total{font:800 calc(var(--u)*5)/1 var(--f-display);color:var(--c)}
   </style>
-  <div class="head"><div><div class="kick"><b>19</b>Nộp</div><h2>Bạn sẽ được bao nhiêu? Tự chấm trước khi người khác chấm.</h2>
+  <div class="head"><div><div class="kick"><b>18</b>Nộp</div><h2>Bạn sẽ được bao nhiêu? Tự chấm trước khi người khác chấm.</h2>
     <p class="lede">Kéo mỗi mục theo bài thật của bạn. Đánh dấu nếu dính một điều kiện "trần 50".</p></div></div>
   <div class="wrap"><div id="rbRows"></div>
     <div class="col"><div class="card" style="text-align:center"><span class="lbl">Tổng</span><div class="total" id="rbTotal">0</div><p class="small muted" id="rbCapNote"></p></div>
@@ -35,14 +35,14 @@
 
 <section class="board" id="checklist" data-sec="s8" data-group="5 · Nộp" data-title="Checklist nộp bài" style="--c:var(--s8);--ct:var(--s8t)">
   <style>#checklist .wrap{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}</style>
-  <div class="head"><div><div class="kick"><b>20</b>Nộp</div><h2>Trước khi nộp</h2>
+  <div class="head"><div><div class="kick"><b>19</b>Nộp</div><h2>Trước khi nộp</h2>
     <p class="lede">Đánh dấu được lưu trong trình duyệt. <code>verify.py</code> kiểm phần máy kiểm được; phần còn lại là của bạn.</p></div>
     <div class="grow"></div><div class="stat" style="text-align:right"><b id="ckN">0/0</b><span>đã xong</span></div></div>
   <div class="wrap"><div id="ckList"></div>
 <pre class="term">$ python verify.py
 <span class="r">FAIL</span>  bảng thí nghiệm có 3 run; cần baseline + ≥ 3 kỹ thuật
 <span class="r">FAIL</span>  runs/TEST_LOG.txt ghi 2 lần chạy test; mục “Test” chưa nói con số này
-<span class="y">INFO</span>  REPORT chưa có hình nào (đường cong, ảnh lỗi ban đêm, threshold.png)
+<span class="y">INFO</span>  REPORT chưa có hình nào (đường cong, ảnh lỗi, threshold.png)
 
 CHƯA ĐỦ: 2 mục cần sửa.
 
@@ -54,27 +54,27 @@ $ python verify.py
 <!-- ======================= SỬA LỖI ======================= -->
 <section class="board" id="fix" data-sec="s7" data-group="Phụ lục" data-title="Sửa lỗi thường gặp" style="--c:var(--s7);--ct:var(--s7t)">
   <style>#fix .wrap{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0;overflow:auto}</style>
-  <div class="head"><div><div class="kick"><b>21</b>Phụ lục</div><h2>Lỗi thường gặp và cách sửa</h2>
+  <div class="head"><div><div class="kick"><b>20</b>Phụ lục</div><h2>Lỗi thường gặp và cách sửa</h2>
     <p class="lede">Gõ <kbd>/</kbd> rồi dán một đoạn thông báo lỗi để tìm nhanh.</p></div></div>
   <div class="wrap acc" id="fixList"></div>
 </section>
 
-<section class="board" id="robot" data-sec="s6" data-group="Phụ lục" data-title="Tuỳ chọn: lên robot" style="--c:var(--s6);--ct:var(--s6t)">
+<section class="board" id="robot" data-sec="s6" data-group="Phụ lục" data-title="Tuỳ chọn: triển khai" style="--c:var(--s6);--ct:var(--s6t)">
   <style>#robot .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}</style>
-  <div class="head"><div><div class="kick"><b>22</b>Bonus</div><h2>Nhanh hơn có làm robot mù hơn ban đêm không?</h2>
-    <p class="lede">Không bắt buộc. Nếu làm: đo ms/ảnh <i>và</i> recall đêm trước và sau khi export / lượng tử hoá, trên cùng máy, cùng ngưỡng.</p></div></div>
+  <div class="head"><div><div class="kick"><b>21</b>Bonus</div><h2>Nhanh hơn có làm model bỏ sót nhiều hơn không?</h2>
+    <p class="lede">Không bắt buộc. Nếu làm: đo ms/ảnh <i>và</i> mAP, recall trên val trước và sau khi export / lượng tử hoá, trên cùng máy, cùng ngưỡng.</p></div></div>
   <div class="wrap">
-<pre class="term">$ yolo export model=runs/mix_s0/weights/best.pt format=onnx imgsz=640
-<span class="d"># INT8 cần ảnh hiệu chuẩn: dùng ảnh val ngày + đêm, không dùng test</span>
-$ yolo export model=runs/mix_s0/weights/best.pt format=openvino int8=True \
-      data=data/construction-ppe/data_night.yaml
-<span class="d"># đo lại trên val đêm, cùng ngưỡng đã chọn</span>
-$ python tools/evaluate.py runs/mix_s0/weights/best_openvino_model \
+<pre class="term">$ yolo export model=runs/wsd_s0/weights/best.pt format=onnx imgsz=640
+<span class="d"># INT8 cần ảnh hiệu chuẩn: Ultralytics lấy từ split val của data.yaml, không dùng test</span>
+$ yolo export model=runs/wsd_s0/weights/best.pt format=openvino int8=True \
+      data=data/construction-ppe/data.yaml
+<span class="d"># đo lại trên val, cùng ngưỡng đã chọn</span>
+$ python tools/evaluate.py runs/wsd_s0/weights/best_openvino_model \
       --data data/construction-ppe/data.yaml --tag int8
-<span class="d"># → runs/mix_s0/eval_val_int8.json, cạnh eval_val.json (fp32) để so</span></pre>
+<span class="d"># → runs/wsd_s0/eval_val_int8.json, cạnh eval_val.json (fp32) để so</span></pre>
     <div class="col">
       <div class="card"><h4>Đo latency cho đúng</h4><ul class="t small"><li>bỏ 10–20 lần chạy đầu (warm-up)</li><li>batch 1, kích thước ảnh như lúc chạy thật</li><li>đo cả tiền xử lý + hậu xử lý, không chỉ forward</li><li>ghi máy, backend, phiên bản</li></ul></div>
-      <div class="callout warn"><b class="k">Câu hỏi để trả lời trong REPORT</b>INT8 làm mAP ngày tụt bao nhiêu, recall đêm tụt bao nhiêu? Ảnh đêm có dải giá trị pixel hẹp; lượng tử hoá có thể ảnh hưởng chúng khác ảnh ngày.</div>
+      <div class="callout warn"><b class="k">Câu hỏi để trả lời trong REPORT</b>INT8 làm mAP tụt bao nhiêu, recall tụt bao nhiêu, và nhanh hơn bao nhiêu ms/ảnh? Xem riêng lớp hiếm và vật nhỏ: chúng thường chịu trước. Sau khi export, chọn lại ngưỡng trên val.</div>
       <div class="callout"><b class="k">License</b>Ultralytics và AlbumentationsX là AGPL-3.0. Lab thì được; sản phẩm đóng thì phải xem license hoặc chọn framework khác.</div>
     </div>
   </div>

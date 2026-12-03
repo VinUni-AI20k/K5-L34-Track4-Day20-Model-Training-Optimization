@@ -1,14 +1,14 @@
-"""Choose the confidence threshold the robot will use, and see what a day-chosen threshold does at night.
+"""Choose the confidence threshold the deployed model will use, on VAL (never test).
 
     python tools/calibrate.py runs/base_s0
-    python tools/calibrate.py runs/base_s0 --rule recall --target 0.8
+    python tools/calibrate.py runs/base_s0 --rule recall --target 0.6
 
-Reads runs/<run>/eval_val.json (from tools/evaluate.py) and uses the precision / recall curves against the
-confidence threshold, averaged over classes, on VAL (never test).
+Reads runs/<run>/eval_val.json (from tools/evaluate.py): precision / recall curves against the confidence
+threshold, averaged over classes.
 Rules:
-  f1      threshold with the best F1 (default)
-  recall  highest threshold that still reaches --target recall (a safety robot must not miss people)
-Prints both thresholds (chosen on day, chosen on night) and what each gives on night.
+  f1      threshold with the best F1 (default; an analysis choice, not a safety rule)
+  recall  highest threshold that still reaches --target recall (a robot that must not miss obstacles)
+Prints the threshold and its precision / recall, and what the library's default conf=0.25 gives.
 Writes runs/<run>/threshold.json and runs/<run>/threshold.png.
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import numpy as np
 from common import read_json, write_json
 
 
-MIN_CONF = 0.05  # below this the curves are dominated by near-zero-score boxes; no robot runs there
+MIN_CONF = 0.05  # below this the curves are dominated by near-zero-score boxes
 
 
 def pick(c: dict, rule: str, target: float) -> tuple[int, bool]:
@@ -45,47 +45,44 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run")
     ap.add_argument("--rule", default="f1", choices=["f1", "recall"])
-    ap.add_argument("--target", type=float, default=0.8)
+    ap.add_argument("--target", type=float, default=0.6)
     a = ap.parse_args()
     run = Path(a.run)
     e = read_json(run / "eval_val.json")
-    if "night" not in e:
-        raise SystemExit("eval_val.json has no night results: run tools/make_night.py then tools/evaluate.py")
-    dc, nc = e["day"]["curves"], e["night"]["curves"]
-    (i_day, ok_day), (i_night, ok_night) = pick(dc, a.rule, a.target), pick(nc, a.rule, a.target)
+    c = e.get("curves")
+    if not c:
+        raise SystemExit("eval_val.json has no curves: run tools/evaluate.py on this run first")
+    i_c, ok = pick(c, a.rule, a.target)
+    i_def = int(np.argmin(np.abs(np.array(c["conf"]) - 0.25)))
     res = {"rule": a.rule, "target": a.target if a.rule == "recall" else None,
-           "chosen_on_day": {"threshold": dc["conf"][i_day], "day": at(dc, i_day), "night": at(nc, i_day)},
-           "chosen_on_night": {"threshold": nc["conf"][i_night], "night": at(nc, i_night)},
-           "target_met": {"day": ok_day, "night": ok_night}}
+           "chosen": at(c, i_c), "library_default_0.25": at(c, i_def), "target_met": ok}
     write_json(res, run / "threshold.json")
-    cd, cn = res["chosen_on_day"], res["chosen_on_night"]
+    ch, df = res["chosen"], res["library_default_0.25"]
     print(f"rule {a.rule}{' >= ' + str(a.target) if a.rule == 'recall' else ''}")
-    print(f"threshold chosen on DAY   = {cd['threshold']:.2f}: day P {cd['day']['precision']:.2f} R {cd['day']['recall']:.2f}"
-          f"  | at NIGHT P {cd['night']['precision']:.2f} R {cd['night']['recall']:.2f}")
-    print(f"threshold chosen on NIGHT = {cn['threshold']:.2f}: night P {cn['night']['precision']:.2f} R {cn['night']['recall']:.2f}")
-    for name, ok in (("day", ok_day), ("night", ok_night)):
-        if not ok:
-            print(f"WARNING: recall >= {a.target} is not reachable on {name} val at any threshold >= {MIN_CONF}; "
-                  f"used the lowest allowed threshold. Lower --target or improve the model; say so in REPORT.")
+    print(f"chosen threshold {ch['conf']:.2f}: P {ch['precision']:.2f}  R {ch['recall']:.2f}   (val)")
+    print(f"library default 0.25:   P {df['precision']:.2f}  R {df['recall']:.2f}")
+    if not ok:
+        print(f"WARNING: recall >= {a.target} is not reachable on val at any threshold >= {MIN_CONF}; "
+              f"used the lowest allowed threshold. Lower --target or improve the model; say so in REPORT.")
 
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         fig, ax = plt.subplots(figsize=(7.5, 4.2), dpi=150)
-        for c, name, col in ((dc, "day", "#2b6cb0"), (nc, "night", "#c05621")):
-            ax.plot(c["conf"], c["recall"], color=col, lw=2.2, label=f"{name} recall")
-            ax.plot(c["conf"], c["precision"], color=col, lw=1.6, ls="--", label=f"{name} precision")
-        ax.axvline(cd["threshold"], color="#2b6cb0", lw=1, ls=":")
-        ax.axvline(cn["threshold"], color="#c05621", lw=1, ls=":")
-        ax.annotate("chosen on day", (cd["threshold"], 0.04), color="#2b6cb0", fontsize=8, ha="left")
-        ax.annotate("chosen on night", (cn["threshold"], 0.12), color="#c05621", fontsize=8, ha="left")
+        ax.plot(c["conf"], c["recall"], color="#2b6cb0", lw=2.2, label="recall")
+        ax.plot(c["conf"], c["precision"], color="#2b6cb0", lw=1.6, ls="--", label="precision")
+        ax.plot(c["conf"], c["f1"], color="#718096", lw=1.2, label="F1")
+        ax.axvline(ch["conf"], color="#c05621", lw=1.2, ls=":")
+        ax.annotate(f"chosen {ch['conf']:.2f}", (ch["conf"], 0.06), color="#c05621", fontsize=8, ha="left")
+        ax.axvline(0.25, color="#a0aec0", lw=1, ls=":")
+        ax.annotate("default 0.25", (0.25, 0.14), color="#718096", fontsize=8, ha="left")
         ax.set_xlabel("confidence threshold")
         ax.set_ylim(0, 1.02)
         ax.set_xlim(0, 1)
         ax.grid(alpha=0.25)
         ax.legend(fontsize=8, ncol=2, loc="upper right")
-        ax.set_title(f"{run.name}: one threshold, two worlds (val)", fontsize=10)
+        ax.set_title(f"{run.name}: precision / recall against the threshold (val)", fontsize=10)
         fig.tight_layout()
         fig.savefig(run / "threshold.png")
         print("plot:", run / "threshold.png")

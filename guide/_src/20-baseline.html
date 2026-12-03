@@ -31,7 +31,7 @@ $ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=32
       </div>
       <div class="card tint" style="--ct:var(--badt)"><h4>Và tệ hơn: model đã học đúng những ảnh này</h4>
         <p class="small">coco8 và coco128 lấy từ COCO train2017, chính là dữ liệu <code>yolo26*.pt</code> được pretrain. Chia lại cho sạch cũng không cứu được: mọi ảnh val đều "đã gặp".</p></div>
-      <div class="callout ok"><b class="k">Thay vào đó</b>Dữ liệu N18 của bạn, hoặc <code>construction-ppe</code>: ảnh công trường không có trong COCO, có lớp <i>Person</i>, <i>forklift</i>, <i>helmet</i>... hợp với chuyện robot đi đêm.</div>
+      <div class="callout ok"><b class="k">Thay vào đó</b>Dữ liệu N18 của bạn, hoặc <code>construction-ppe</code>: ảnh công trường không có trong COCO, có lớp <i>Person</i>, <i>forklift</i>, <i>helmet</i>...: đủ khó để thấy khác biệt giữa các kỹ thuật.</div>
     </div>
   </div>
 </section>
@@ -64,31 +64,6 @@ $ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=32
   </div>
 </section>
 
-<section class="board" id="night" data-sec="s1" data-group="1 · Baseline" data-title="Đêm giả: make_night.py" style="--c:var(--s1);--ct:var(--s1t)">
-  <style>
-    #night .lab{display:grid;grid-template-columns:1.35fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}
-    #night canvas{width:100%;height:auto;border-radius:calc(var(--u)*.7);display:block;background:#000}
-    #night .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.5)}
-    #night .pair figure{margin:0}#night .pair figcaption{font-size:calc(var(--u)*.9);color:var(--ink3);margin-top:.25em}
-    #night .knobs{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}
-  </style>
-  <div class="head"><div><div class="kick"><b>06</b>Bước 1</div><h2>Cùng cảnh, cùng nhãn, chỉ tắt đèn</h2>
-    <p class="lede">Đây là <b>cùng thuật toán</b> với <code>tools/make_night.py</code>, chạy trong trình duyệt. Kéo thanh trượt, đổi seed.</p></div></div>
-  <div class="lab">
-    <div class="col"><div class="pair"><figure><canvas id="nDay" width="480" height="320"></canvas><figcaption>ngày (ảnh gốc)</figcaption></figure><figure><canvas id="nNight" width="480" height="320"></canvas><figcaption id="nCap">đêm</figcaption></figure></div>
-      <div class="card tint small" style="--ct:var(--s1t)">Ảnh mẫu: <i>construction-ppe</i> (Ultralytics, CC BY 4.0). Nhãn không đổi vì không có pixel nào dịch chỗ: chỉ có độ sáng, màu, nhiễu, nhoè.</div></div>
-    <div class="col">
-      <div class="knobs">
-        <div class="range"><span>strength</span><input id="nStr" type="range" min="0" max="1.5" step="0.05" value="1"><output id="nStrO">1.00</output></div>
-        <div class="range"><span>seed</span><input id="nSeed" type="range" min="0" max="20" step="1" value="3"><output id="nSeedO">3</output></div>
-      </div>
-      <dl class="kv" id="nKv"></dl>
-      <div class="callout warn"><b class="k">Giới hạn phải ghi trong REPORT</b>Đêm thật còn đổi <i>nội dung</i> cảnh: đèn pha, phản quang, người mặc đồ tối, mưa. Train và đo trên cùng bộ lọc này thì một phần "cải thiện" chỉ là học thuộc bộ lọc.</div>
-<pre class="term">$ python tools/make_night.py --data data/&lt;tên&gt;/data.yaml --strength <span id="nCmdS">1.0</span> --preview</pre>
-    </div>
-  </div>
-</section>
-
 <section class="board" id="cmd" data-sec="s4" data-group="1 · Baseline" data-title="Dựng lệnh baseline" style="--c:var(--s4);--ct:var(--s4t)">
   <style>
     #cmd .ctl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.5) calc(var(--u)*1.4)}
@@ -98,7 +73,7 @@ $ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=32
     #cmd .lr .stat b{font-size:calc(var(--u)*1.9)}
     #cmd .strike{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--bad)}
   </style>
-  <div class="head"><div><div class="kick"><b>07</b>Bước 1</div><h2>Lệnh baseline, thời gian ước lượng, và LR thật sự</h2>
+  <div class="head"><div><div class="kick"><b>06</b>Bước 1</div><h2>Lệnh baseline, thời gian ước lượng, và LR thật sự</h2>
     <p class="lede">Baseline phải đơn giản và chạy lại được. Mọi kỹ thuật sau này đổi <b>một</b> thứ so với lệnh này. Ví dụ với Ultralytics; dùng framework khác thì giữ nguyên ý: đặt LR tay, ghi log, cùng seed.</p></div></div>
   <div class="body c21">
     <div class="col">

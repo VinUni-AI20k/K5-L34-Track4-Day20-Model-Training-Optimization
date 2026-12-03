@@ -1,4 +1,4 @@
-"""Evaluate one trained run on day and night, with the same code for every run.
+"""Evaluate one trained run on val (or, once, on test), with the same code for every run.
 
     python tools/evaluate.py runs/base_s0 --data data/coco128/data.yaml
     python tools/evaluate.py runs/base_s0 --data data/coco128/data.yaml --split test --final
@@ -7,9 +7,8 @@
 Default split is val. Use --split test only once, for the model you have already chosen; the script refuses
 --split test without --final, and records every test evaluation in runs/TEST_LOG.txt.
 
-Writes runs/<run>/eval_<split>[_<tag>].json with, for day and night:
-  map50_95, map50, precision/recall at max-F1, and the precision/recall/F1 curves against confidence
-  (1000 points), which tools/calibrate.py uses to choose a threshold.
+Writes runs/<run>/eval_<split>[_<tag>].json with map50_95, map50, precision/recall at max-F1, and the
+precision/recall/F1 curves against confidence (100 points), which tools/calibrate.py uses to choose a threshold.
 """
 from __future__ import annotations
 
@@ -39,7 +38,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run", help="runs/<name> (uses weights/best.pt), a .pt file, or an exported model (dir/file)")
     ap.add_argument("--tag", default="", help="suffix for the output file, e.g. int8 -> eval_val_int8.json")
-    ap.add_argument("--data", required=True, help="DAY data.yaml; the night yaml next to it is found automatically")
+    ap.add_argument("--data", required=True, help="data.yaml with train/val/test splits (from tools/prepare_data.py)")
     ap.add_argument("--split", default="val", choices=["val", "test"])
     ap.add_argument("--final", action="store_true", help="required for --split test")
     ap.add_argument("--imgsz", type=int, default=None)
@@ -58,27 +57,19 @@ def main():
         out_dir = run.parent.parent if run.parent.name == "weights" else run.parent
     else:
         raise SystemExit(f"not found: {run}")
-    day = Path(a.data).resolve()
-    night = day.parent / "data_night.yaml"
+    data = Path(a.data).resolve()
+    if not data.exists():
+        raise SystemExit(f"missing {data}")
     model = YOLO(str(w))
     ckpt = getattr(model, "ckpt", None) or {}
     if not isinstance(ckpt, dict):
         ckpt = {}
     imgsz = a.imgsz or int((ckpt.get("train_args") or {}).get("imgsz", 640))  # evaluate at the training size
-    res = {"weights": str(w), "split": a.split, "imgsz": imgsz, "env": env_info()}
-    for tag, y in (("day", day), ("night", night)):
-        if not y.exists():
-            print(f"no {y.name}: run tools/make_night.py first" if tag == "night" else f"missing {y}")
-            continue
-        m = model.val(data=str(y), split=a.split, imgsz=imgsz, device=a.device or default_device(),
-                      plots=False, verbose=False, project=str(RUNS / "_val"), name=f"{out_dir.name}_{tag}",
-                      exist_ok=True)
-        res[tag] = metrics_dict(m)
-        print(f"{tag:5s} {a.split}: mAP50-95 {res[tag]['map50_95']:.3f}  mAP50 {res[tag]['map50']:.3f}  "
-              f"P {res[tag]['precision']:.3f}  R {res[tag]['recall']:.3f}")
-    if "day" in res and "night" in res:
-        res["night_drop_map50_95"] = round(res["day"]["map50_95"] - res["night"]["map50_95"], 4)
-        print(f"night drop (mAP50-95): {res['night_drop_map50_95']:+.3f}")
+    m = model.val(data=str(data), split=a.split, imgsz=imgsz, device=a.device or default_device(),
+                  plots=False, verbose=False, project=str(RUNS / "_val"), name=out_dir.name, exist_ok=True)
+    res = {"weights": str(w), "split": a.split, "imgsz": imgsz, "env": env_info(), **metrics_dict(m)}
+    print(f"{a.split}: mAP50-95 {res['map50_95']:.3f}  mAP50 {res['map50']:.3f}  "
+          f"P {res['precision']:.3f}  R {res['recall']:.3f}")
     write_json(res, out_dir / f"eval_{a.split}{'_' + a.tag if a.tag else ''}.json")
     if a.split == "test":
         with open(RUNS / "TEST_LOG.txt", "a") as f:

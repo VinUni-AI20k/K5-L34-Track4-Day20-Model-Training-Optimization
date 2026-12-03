@@ -13,37 +13,36 @@
     .sky .node{cursor:pointer}
     .sky .node rect{transition:transform .2s;transform-box:fill-box;transform-origin:center}
     .sky .node:hover rect{transform:scale(1.06)}
-    .sky .star{animation:tw 3s ease-in-out infinite}
-    @keyframes tw{50%{opacity:.25}}
     .cover .free{margin-top:calc(var(--u)*1.3);display:flex;gap:calc(var(--u)*.5);flex-wrap:wrap;align-items:center;font-size:calc(var(--u)*1.02);color:var(--ink3)}
   </style>
   <div class="hero">
     <div>
       <div class="lbl">Lab N20 · Track 4 · Model Training &amp; Optimization</div>
-      <h1>Ca đêm<br><em>của bạn</em></h1>
-      <p class="one"><b>Lấy một model nhỏ, đo nó ban ngày và ban đêm, dùng ≥ 3 kỹ thuật training để đêm khá hơn mà ngày không tụt, rồi chứng minh bằng so sánh công bằng.</b></p>
+      <h1>Train tốt hơn,<br><em>chứng minh thật</em></h1>
+      <p class="one"><b>Lấy một detector nhỏ và một bộ dữ liệu, dùng ≥ 3 kỹ thuật training để nó tốt hơn trên val, rồi chứng minh bằng so sánh công bằng.</b></p>
       <div class="must">
-        <i style="background:var(--s4)">1</i><span><b>Baseline</b>: một con số ngày, một con số đêm</span>
+        <i style="background:var(--s4)">1</i><span><b>Baseline</b>: một con số trên val, một lệnh chạy lại được</span>
         <i style="background:var(--s3)">2</i><span><b>Chẩn đoán</b>: đường cong và ảnh sai nói gì</span>
         <i style="background:var(--s2)">3</i><span><b>≥ 3 kỹ thuật</b>, mỗi lần đổi một thứ, có lý do</span>
-        <i style="background:var(--s5)">4</i><span><b>So sánh công bằng</b>: seed ghép cặp, ngưỡng đêm, test một lần</span>
+        <i style="background:var(--s5)">4</i><span><b>So sánh công bằng</b>: seed ghép cặp, ngưỡng trên val, test một lần</span>
         <i style="background:var(--s8)">5</i><span><b>REPORT.md</b> + log của mọi run</span>
       </div>
       <div class="free"><span>Model, dataset, framework, kỹ thuật: bạn chọn.</span><span class="pill">model + dataset của bạn</span><span class="pill">tools/ là đồ nghề tuỳ chọn</span></div>
     </div>
     <svg class="sky" viewBox="0 0 560 440" role="img" aria-label="Năm chặng của lab, bấm để mở">
-      <defs><linearGradient id="n20sky" x1="0" x2="1"><stop offset="0" stop-color="#fbe9d3"/><stop offset=".45" stop-color="#e0e8fb"/><stop offset="1" stop-color="#1b2340"/></linearGradient></defs>
+      <defs><linearGradient id="n20sky" x1="0" x2="1"><stop offset="0" stop-color="#fbe9d3"/><stop offset=".5" stop-color="#e0e8fb"/><stop offset="1" stop-color="#daf0e3"/></linearGradient></defs>
       <rect width="560" height="440" fill="url(#n20sky)"/>
-      <circle cx="70" cy="62" r="26" fill="#f6ad55"/>
-      <g fill="#fff"><circle class="star" cx="470" cy="40" r="2"/><circle class="star" cx="520" cy="90" r="1.6" style="animation-delay:1s"/><circle class="star" cx="430" cy="110" r="1.4" style="animation-delay:2s"/><circle class="star" cx="505" cy="160" r="1.8" style="animation-delay:.5s"/></g>
-      <circle cx="495" cy="62" r="18" fill="#f5c76b"/><circle cx="503" cy="56" r="15" fill="#2a3560"/>
+      <g fill="none" stroke="#41454d" stroke-width="2" opacity=".35"><path d="M40 40 V 150 H 210"/><path d="M48 60 C 80 120, 120 135, 205 140" stroke="#2b6cb0" stroke-width="3" opacity="1"/><path d="M48 140 C 80 85, 120 72, 205 66" stroke="#16794a" stroke-width="3" opacity="1"/></g>
+      <text x="215" y="144" font-size="11" fill="#41454d">loss</text><text x="215" y="70" font-size="11" fill="#41454d">mAP</text>
+      <g fill="#16794a"><circle cx="440" cy="48" r="7"/><circle cx="470" cy="40" r="7"/><circle cx="500" cy="52" r="7"/></g><g fill="#c2410c"><circle cx="440" cy="84" r="7"/><circle cx="470" cy="76" r="7"/><circle cx="500" cy="90" r="7"/></g>
+      <text x="470" y="115" font-size="11" fill="#41454d" text-anchor="middle">seed 0 · 1 · 2</text>
       <path d="M20 330 C 120 250, 180 300, 280 250 S 440 160, 540 120" fill="none" stroke="#2b6cb0" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" opacity=".6"/>
       <g class="node" data-go="smoke"><rect x="20" y="300" width="112" height="54" rx="12" fill="var(--s0)"/><text x="76" y="324" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">0 Chạy thử</text><text x="76" y="342" text-anchor="middle" fill="#fff" font-size="11.5">coco8 · 1 phút</text></g>
-      <g class="node" data-go="cmd"><rect x="120" y="230" width="112" height="54" rx="12" fill="var(--s4)"/><text x="176" y="254" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">1 Baseline</text><text x="176" y="272" text-anchor="middle" fill="#fff" font-size="11.5">ngày + đêm</text></g>
+      <g class="node" data-go="cmd"><rect x="120" y="230" width="112" height="54" rx="12" fill="var(--s4)"/><text x="176" y="254" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">1 Baseline</text><text x="176" y="272" text-anchor="middle" fill="#fff" font-size="11.5">số trên val</text></g>
       <g class="node" data-go="curves"><rect x="230" y="290" width="112" height="54" rx="12" fill="var(--s3)"/><text x="286" y="314" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">2 Chẩn đoán</text><text x="286" y="332" text-anchor="middle" fill="#fff" font-size="11.5">đường cong</text></g>
       <g class="node" data-go="menu"><rect x="320" y="190" width="112" height="54" rx="12" fill="var(--s2)"/><text x="376" y="214" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">3 Cải tiến</text><text x="376" y="232" text-anchor="middle" fill="#fff" font-size="11.5">≥ 3 kỹ thuật</text></g>
       <g class="node" data-go="seeds"><rect x="420" y="250" width="124" height="54" rx="12" fill="var(--s5)"/><text x="482" y="274" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">4 Chứng minh</text><text x="482" y="292" text-anchor="middle" fill="#fff" font-size="11.5">seed · ngưỡng · test</text></g>
-      <text x="30" y="415" font-size="13" fill="#41454d">ngày</text><text x="530" y="415" font-size="13" fill="#dfe2e8" text-anchor="end">đêm</text>
+      <text x="30" y="415" font-size="13" fill="#41454d">chạy được</text><text x="530" y="415" font-size="13" fill="#41454d" text-anchor="end">chứng minh được</text>
       <text x="280" y="415" font-size="12.5" fill="#41454d" text-anchor="middle">bấm một chặng để mở ↗</text>
     </svg>
   </div>
@@ -68,7 +67,7 @@
     <div class="col"><div class="req" id="reqList"></div>
       <div class="card tint" style="--ct:var(--s0t)"><span class="lbl">Tự do</span>
         <ul class="t small"><li><b>Model và dataset: tuỳ chọn.</b> Dùng của riêng bạn (bất kỳ bài toán, framework); không có thì dùng mặc định <code>yolo26n</code> + <code>construction-ppe</code>.</li>
-        <li><b>"Đêm"</b>: điều kiện khó mặc định; bài của bạn có thể là mưa, nhoè, camera mới…</li>
+        <li><b>Một dataset, một val, một test</b>: mọi quyết định trên val, test chạm một lần.</li>
         <li><b>Kỹ thuật</b>: menu ở mục Cải tiến, hoặc thứ bạn tự đọc được.</li></ul>
         <button class="btn ghost" data-go="byo" type="button" style="margin-top:.5em">Dùng model / dữ liệu của bạn →</button></div></div>
     <div class="card" id="reqDetail"></div>
@@ -111,11 +110,11 @@
     <div class="col">
       <div class="pick" id="byoPick"></div>
       <div class="card tint" style="--ct:var(--s0t)"><span class="lbl">Hợp đồng tối thiểu (mọi framework)</span>
-        <ul class="t small" style="margin:0"><li>val điều kiện thường + val điều kiện khó, cùng nhãn, không rò rỉ với train</li>
+        <ul class="t small" style="margin:0"><li>train / val / test chia sạch, không rò rỉ (ảnh cùng nguồn ở cùng split)</li>
         <li>mỗi run một thư mục <code>runs/&lt;tên&gt;_s&lt;seed&gt;/</code> có log train</li>
         <li><code>eval_val.json</code> với metric của bạn:</li></ul>
-<pre class="code" style="margin-top:.4em">{"day": {"acc": 0.91}, "night": {"acc": 0.74}}</pre>
-        <p class="small" style="margin:.4em 0 0">→ <code>compare.py --metric night.acc</code> và <code>verify.py</code> chạy được ngay.</p></div>
+<pre class="code" style="margin-top:.4em">{"acc": 0.91}</pre>
+        <p class="small" style="margin:.4em 0 0">→ <code>compare.py --metric acc</code> và <code>verify.py</code> chạy được ngay.</p></div>
     </div>
     <div class="col"><div class="card" id="byoTools"></div><pre class="term" id="byoCmd"></pre></div>
   </div>

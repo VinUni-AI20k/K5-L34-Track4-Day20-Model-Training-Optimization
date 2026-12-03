@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build guide/index.html from guide/_src/*.html (sorted). Edit the parts, never index.html.
 
-Inlines guide/_src/data/sample.jpg (night lab + augmentation boards; canvas pixel access needs a data: URI
-when the page is opened from file://) and guide/_src/data/demo.json (threshold board, real eval curves)
-as window.N20 right before the runtime script.
+Inlines guide/_src/data/sample.jpg (augmentation board; canvas pixel access needs a data: URI when the page
+is opened from file://) and guide/_src/data/demo.json (threshold board: the real val precision / recall curves
+of runs/base_s0/eval_val.json, keys run, src, val{conf, precision, recall}, map50_95) as window.N20 right
+before the runtime script. Regenerate demo.json from a new run by copying those keys from its eval_val.json.
 """
 import base64
 import json

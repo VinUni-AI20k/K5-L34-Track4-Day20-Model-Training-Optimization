@@ -6,12 +6,12 @@ hơn một kỹ thuật "thắng" 0.02 mAP trên một seed.
 
 | Điểm | Mục | Điểm cao khi |
 |---:|---|---|
-| 15 | **Baseline và dữ liệu** | Điều kiện khó được định nghĩa rõ (đêm hoặc điều kiện của bạn). Split không rò rỉ (chia theo nguồn nếu có video/buổi chụp). Có số ngày và đêm. LR thật sự được ghi (không chỉ `lr0`). Lệnh chạy lại được. |
-| 15 | **Chẩn đoán** | Đọc đúng đường cong (underfit / overfit / chưa hội tụ / lệch miền) và có ảnh lỗi ban đêm. Giả thuyết cụ thể, kiểm được. |
+| 15 | **Baseline và dữ liệu** | Bài toán, metric và người dùng được nói rõ. Split không rò rỉ (chia theo nguồn nếu có video/buổi chụp). Có số đo trên val. LR thật sự được ghi (không chỉ `lr0`). Lệnh chạy lại được. |
+| 15 | **Chẩn đoán** | Đọc đúng đường cong (underfit / overfit / chưa hội tụ / LR quá cao / pipeline hỏng) và có ảnh lỗi trên val. Giả thuyết cụ thể, kiểm được. |
 | 30 | **Kỹ thuật** | ≥ 3 kỹ thuật, mỗi cái nối với một giả thuyết; mỗi run đổi một thứ; kết quả ghi trung thực, kể cả thất bại; giải thích vì sao có tác dụng hoặc không. Biết chi phí (phút GPU). |
-| 25 | **So sánh công bằng** | ≥ 2 seed ghép cặp cho baseline và kỹ thuật chốt; báo hiệu từng cặp và khoảng tin cậy, đọc đúng ("chưa đủ bằng chứng" ≠ "bằng nhau"); kiểm cả ngày lẫn đêm; ngưỡng chọn trên val đêm; test chạm một lần. |
+| 25 | **So sánh công bằng** | ≥ 2 seed ghép cặp cho baseline và kỹ thuật chốt; báo hiệu từng cặp và khoảng tin cậy, đọc đúng ("chưa đủ bằng chứng" ≠ "bằng nhau"); kiểm thêm một metric thứ hai (vd. recall) để không đổi cái này lấy cái kia; ngưỡng chọn trên val; test chạm một lần. |
 | 15 | **Report, chạy lại được** | REPORT đủ mục, có hình; log của mọi run trong bảng; người khác chạy theo mục 9 ra được số tương tự. |
-| +10 | **Sâu hơn** | Ảnh đêm thật; ≥ 3 seed; tune có kế hoạch ngân sách (sàng lọc rồi xác nhận); kỹ thuật ngoài menu đọc từ paper/docs; export + đo ms/ảnh và recall đêm sau INT8. |
+| +10 | **Sâu hơn** | ≥ 3 seed; learning curve (mAP theo số ảnh train); tune có kế hoạch ngân sách (sàng lọc rồi xác nhận); kỹ thuật ngoài menu đọc từ paper/docs; export + đo ms/ảnh và recall sau INT8. |
 
 **Trần 50 điểm** nếu:
 - dùng test để chọn epoch, ngưỡng, kỹ thuật hay seed;

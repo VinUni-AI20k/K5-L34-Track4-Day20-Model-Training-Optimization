@@ -1,4 +1,4 @@
-"""Make a clean day dataset with separate train / val / test splits.
+"""Make a clean dataset with separate train / val / test splits.
 
     python tools/prepare_data.py --source coco8                 # 1-minute smoke test (4 train / 4 val)
     python tools/prepare_data.py --source construction-ppe      # fallback dataset (CC BY 4.0), re-split 60/20/20

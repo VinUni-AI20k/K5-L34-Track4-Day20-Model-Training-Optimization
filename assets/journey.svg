@@ -10,7 +10,7 @@
 <rect x="224" y="40" width="170" height="150" rx="14" fill="#e0e8fb"/>
 <circle cx="254" cy="74" r="18" fill="#1f57c8"/><text x="254" y="80" font-size="17" font-weight="800" text-anchor="middle" fill="#fff">1</text>
 <text x="242" y="124" font-size="21" font-weight="800" fill="#1f57c8">Baseline</text>
-<text x="242" y="150" font-size="13" fill="#16171b">số ngày + số đêm</text>
+<text x="242" y="150" font-size="13" fill="#16171b">một con số trên val</text>
 <text x="242" y="172" font-size="12.5" fill="#5d626b">→ biết mình đang ở đâu</text>
 <line x1="397" x2="415" y1="115" y2="115" stroke="#9a958a" stroke-width="2.5" marker-end="url(#n20a)"/>
 <rect x="418" y="40" width="170" height="150" rx="14" fill="#ebe3fb"/>
@@ -29,7 +29,7 @@
 <circle cx="836" cy="74" r="18" fill="#16794a"/><text x="836" y="80" font-size="17" font-weight="800" text-anchor="middle" fill="#fff">4</text>
 <text x="824" y="124" font-size="21" font-weight="800" fill="#16794a">Chứng minh</text>
 <text x="824" y="150" font-size="13" fill="#16171b">≥ 2 seed ghép cặp</text>
-<text x="824" y="172" font-size="12.5" fill="#5d626b">→ ngưỡng đêm, test 1 lần</text>
+<text x="824" y="172" font-size="12.5" fill="#5d626b">→ ngưỡng trên val, test 1 lần</text>
 <path d="M697.0 190 C 697.0 232, 503.0 232, 503.0 194" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#n20a)"/>
 <text x="600.0" y="242" font-size="12.5" text-anchor="middle" fill="#c2410c">không giúp? quay lại chẩn đoán, ghi vào bảng</text>
 <text x="30" y="26" font-size="15" font-weight="700" fill="#16171b">Lab N20 · từ "chạy được" đến "chứng minh được"</text>

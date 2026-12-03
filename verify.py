@@ -88,7 +88,7 @@ def main() -> int:
 
     if not any(p.suffix in {".png", ".jpg", ".svg"} for p in (ROOT / "docs").rglob("*")) if (ROOT / "docs").exists() else True:
         if "![" not in text:
-            infos.append("REPORT chưa có hình nào (đường cong, ảnh lỗi ban đêm, threshold.png)")
+            infos.append("REPORT chưa có hình nào (đường cong, ảnh lỗi, threshold.png)")
     if "optimizer" not in text.lower() and "lr" not in (found.get("Baseline") or "").lower():
         infos.append("mục Baseline chưa ghi LR thật sự (dòng `optimizer:` trong log)")
     big = [p for p in ROOT.rglob("*.pt") if ".venv" not in p.parts]

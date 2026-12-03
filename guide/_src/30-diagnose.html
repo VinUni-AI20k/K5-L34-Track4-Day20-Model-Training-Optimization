@@ -11,12 +11,12 @@
     #curves .legend{display:flex;gap:1.2em;font-size:calc(var(--u)*.95);color:var(--ink2);flex-wrap:wrap}
     #curves .legend i{display:inline-block;width:1.4em;height:.3em;border-radius:2px;vertical-align:middle;margin-right:.4em}
   </style>
-  <div class="head"><div><div class="kick"><b>08</b>Bước 2</div><h2>Run này bị gì? Đoán trước khi xem đáp án.</h2>
-    <p class="lede">Năm ca hay gặp. Mỗi ca: loss train, loss val, mAP val ngày và đêm theo epoch. Số minh hoạ, nhưng hình dạng là thật.</p></div>
+  <div class="head"><div><div class="kick"><b>07</b>Bước 2</div><h2>Run này bị gì? Đoán trước khi xem đáp án.</h2>
+    <p class="lede">Năm ca hay gặp. Mỗi ca: loss train, loss val và mAP val theo epoch. Số minh hoạ, nhưng hình dạng là thật.</p></div>
     <div class="grow"></div><div class="score" id="cvScore"></div></div>
   <div class="game">
     <div class="col">
-      <div class="legend"><span><i style="background:var(--s4)"></i>train loss</span><span><i style="background:var(--s2)"></i>val loss</span><span><i style="background:var(--s5)"></i>mAP val ngày</span><span><i style="background:var(--ink)"></i>mAP val đêm</span></div>
+      <div class="legend"><span><i style="background:var(--s4)"></i>train loss</span><span><i style="background:var(--s2)"></i>val loss</span><span><i style="background:var(--s5)"></i>mAP val</span></div>
       <svg class="plot" id="cvPlot" viewBox="0 0 620 330"></svg>
       <p class="toy">.toy · đường cong sinh từ công thức, để luyện mắt; mở <code>runs/&lt;tên&gt;/results.csv</code> để xem đường thật.</p>
     </div>
@@ -37,7 +37,7 @@
     #hypo .it.hot{border-color:var(--c);background:var(--ct)}
     #hypo .it small{display:block;color:var(--ink3);font-size:.85em}
   </style>
-  <div class="head"><div><div class="kick"><b>09</b>Bước 2</div><h2>Mỗi kỹ thuật là câu trả lời cho một giả thuyết</h2>
+  <div class="head"><div><div class="kick"><b>08</b>Bước 2</div><h2>Mỗi kỹ thuật là câu trả lời cho một giả thuyết</h2>
     <p class="lede">Bấm một triệu chứng bạn thấy trong run của mình. Giả thuyết hợp và kỹ thuật kiểm được chúng sẽ sáng lên. Ghi đúng chuỗi này vào REPORT mục 3–4.</p></div></div>
   <div class="map" id="hypoMap">
     <div><div class="colh">Triệu chứng (bạn thấy)</div><div id="hS"></div></div>
