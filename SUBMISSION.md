@@ -26,7 +26,7 @@ Trong `eval_test.json`, thêm tên run vào trường `"run"`, ví dụ `"mix_s0
 
 ## Kiểm và gửi
 
-1. Nếu chạy Colab/Kaggle hoặc máy khác, sao chép REPORT, log và số đo vào clone của fork. Dùng ô xuất trong notebook nếu chạy Colab. Giải nén sao cho có thư mục `runs/` thật trong clone.
+1. Sao chép `runs/` từ máy chạy bài vào clone của fork. Ô xuất ZIP trên Colab mặc định chỉ chứa `runs/`. Nếu viết báo cáo trên máy, giữ `REPORT.md` đã điền. Nếu viết báo cáo trên Colab, bật `INCLUDE_COLAB_REPORT` để ZIP có thêm `REPORT-colab.md`. Sau khi giải nén, mở tệp đó và chép nội dung vào `REPORT.md` nếu muốn dùng bản Colab.
 2. Chạy `python verify.py` từ thư mục gốc và đọc lại [rubric](RUBRIC.md). Đối chiếu link hình trong REPORT. Chỉ đưa hình được phép chia sẻ vào fork Public.
 3. Thêm REPORT và hồ sơ trong `runs/`. Git đã bỏ qua ảnh sinh tự động từ train/val, dữ liệu và trọng số. Nếu làm nhóm, thêm `TEAM.md`. Nếu REPORT dẫn ảnh lỗi, lưu bản được phép chia sẻ vào `figures/` và thêm từng ảnh đã chọn.
 

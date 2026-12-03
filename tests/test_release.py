@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image
@@ -57,6 +58,39 @@ class ReleaseTests(unittest.TestCase):
         path = folder / "data.yaml"
         path.write_text(yaml.safe_dump(config), encoding="utf-8")
         return path
+
+    def test_colab_zip_keeps_a_completed_local_report(self):
+        notebook = ROOT / "notebooks" / "n20_colab.ipynb"
+        cells = json.loads(notebook.read_text(encoding="utf-8"))["cells"]
+        export = next("".join(cell["source"]) for cell in cells if cell["cell_type"] == "code"
+                      and "files.download(str(archive))" in "".join(cell["source"]))
+        archive = self.root / "n20_submission.zip"
+        export = export.replace("/content/n20_submission.zip", archive.as_posix())
+        runs = self.root / "runs"
+        runs.mkdir()
+        (runs / "TEST_LOG.txt").write_text("QA log\n", encoding="utf-8")
+        (self.root / "REPORT.md").write_text("# Bản từ Colab\n", encoding="utf-8")
+        learner = self.root / "learner"
+        learner.mkdir()
+        report = learner / "REPORT.md"
+        report.write_text("# Báo cáo đã điền trên máy\n", encoding="utf-8")
+        downloaded = []
+        colab = SimpleNamespace(files=SimpleNamespace(download=downloaded.append))
+
+        with self.chdir(), patch.dict(sys.modules, {"google.colab": colab}):
+            for include_report in (False, True):
+                with self.subTest(include_report=include_report):
+                    code = export.replace("INCLUDE_COLAB_REPORT = False", f"INCLUDE_COLAB_REPORT = {include_report}")
+                    exec(compile(code, "Colab export cell", "exec"), {"Path": Path, "RUNS": Path("runs")})
+                    with ZipFile(archive) as output:
+                        expected = {"runs/TEST_LOG.txt"}
+                        if include_report:
+                            expected.add("REPORT-colab.md")
+                            self.assertEqual(output.read("REPORT-colab.md"), (self.root / "REPORT.md").read_bytes())
+                        self.assertEqual(set(output.namelist()), expected)
+                        output.extractall(learner)
+                    self.assertEqual(report.read_text(encoding="utf-8"), "# Báo cáo đã điền trên máy\n")
+        self.assertEqual(downloaded, [str(archive), str(archive)])
 
     def test_prepare_relative_yaml_without_path(self):
         y = self.dataset()

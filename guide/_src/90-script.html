@@ -105,7 +105,7 @@ const DEV={
  colab:{t:"Colab T4",s:"miễn phí, phiên có giới hạn",cmd:`<span class="d"># Tải notebooks/n20_colab.ipynb từ fork và mở trên Colab.</span>
 Runtime → Change runtime type → T4 GPU
 <span class="d"># Dán URL HTTPS của fork ở ô đầu. Chạy ô Drive trước khi train.</span>
-<span class="d"># Cuối buổi: chạy ô xuất ZIP rồi giải nén vào bản clone của fork.</span>`,
+<span class="d"># Cuối buổi: xuất ZIP cho runs/. Nếu viết REPORT trên Colab, bật INCLUDE_COLAB_REPORT.</span>`,
   n:[["ok","torch có sẵn trên Colab, đừng cài lại torch."],["warn","T4 là Turing: bf16 chỉ có bằng <i>giả lập</i> (rất chậm). AMP của Ultralytics dùng fp16, đúng cho T4."],["warn","Phiên có thể bị ngắt. Có thể lưu log và checkpoint lên Drive bằng ô có sẵn trong notebook."]]},
  kaggle:{t:"Kaggle",s:"T4 ×2 / P100, có hạn mức giờ mỗi tuần",cmd:`$ !pip install -q ultralytics==8.4.226
 $ !git clone &lt;repo-của-bạn&gt; /kaggle/working/lab
@@ -166,8 +166,10 @@ const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["make_ni
 
 /* ================= data ================= */
 const DSRC=[
- {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`$ python tools/prepare_data.py --source ../n18/data/data.yaml --keep-splits --name mine
-$ python tools/make_night.py --data data/mine/data.yaml --preview`},
+ {k:"n18",t:"Dữ liệu N18 của bạn",s:"khuyến khích · đã chia theo nguồn",e:"★",cmd:`<span class="d"># Thay đường dẫn nguồn bằng YAML N18 của bạn.</span>
+$ python tools/prepare_data.py --source "path/to/n18/data.yaml" --keep-splits --name n18
+$ python tools/make_night.py --data data/n18/data.yaml --preview
+<span class="d"># Dùng data/n18/ thay data/construction-ppe/ ở các lệnh còn lại.</span>`},
  {k:"ppe",t:"construction-ppe",s:"1,000 ảnh công trường · 12 lớp · CC BY 4.0",e:"⛑",cmd:`$ python tools/prepare_data.py --source construction-ppe
 <span class="d">1000 groups (1000 images) -&gt; train 600, val 200, test 200</span>
 $ python tools/make_night.py --data data/construction-ppe/data.yaml --preview`},

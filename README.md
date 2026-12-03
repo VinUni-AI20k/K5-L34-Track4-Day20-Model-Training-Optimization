@@ -84,6 +84,8 @@ dùng, và val/test của điều kiện đó lấy từ đâu.
 
 ## Đường đi: năm bước
 
+Các lệnh dưới đây dùng `construction-ppe`. Nếu dùng dữ liệu N18, xem [cách đổi đường dẫn](#dùng-dữ-liệu-n18).
+
 ```bash
 python -m pip install -r requirements.txt             # Python 3.10–3.13, trong môi trường ảo
 
@@ -92,7 +94,7 @@ python tools/prepare_data.py --source coco8
 python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=320
 
 # 1 · baseline: dữ liệu sạch, "đêm", train, đo ngày + đêm (ví dụ với dataset mặc định; thay bằng của bạn)
-python tools/prepare_data.py --source construction-ppe          # hoặc: --source path/to/n18/data.yaml --keep-splits
+python tools/prepare_data.py --source construction-ppe
 python tools/make_night.py --data data/construction-ppe/data.yaml --preview
 python tools/train.py --name base_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
 python tools/evaluate.py runs/base_s0 --data data/construction-ppe/data.yaml --night-preview
@@ -124,12 +126,22 @@ python verify.py
 
 Xem ảnh dự đoán và nhãn của **val đêm** trong `runs/_val/base_s0_val_night/`. Đưa 2–3 ví dụ vào REPORT. Nếu dùng ảnh thật, chỉ chọn ảnh được phép công khai.
 
-Bản Colab: [`notebooks/n20_colab.ipynb`](notebooks/n20_colab.ipynb): cùng các lệnh trên, có ô lưu `runs/` vào Google
-Drive và xuất riêng hồ sơ để nộp. `prepare_data.py` giữ thư mục đã tồn tại. Muốn chia lại, chọn `--name` mới.
-Với dữ liệu N18 dùng `--keep-splits`, kiểm tra đã có tập test độc lập trước khi chọn kỹ thuật. Nếu ảnh đến từ video hay phiên chụp, thêm `--group '^(.+?)_f\d+$'` và chỉnh regex theo tên file. Lệnh báo lỗi nếu cùng mã nguồn xuất hiện ở nhiều split. Nếu đổi dữ liệu hoặc tham số, dùng tên dataset và cấu hình mới để giữ log cũ. Nếu dùng đêm thật,
-khai báo nó trong `data_night.yaml`. Lệnh `--train-mix` chỉ thêm bản đêm giả vào train và giữ nguyên tập đo khó.
-Hai lệnh so sánh lưu thành hai tệp `compare_*.json`. Lệnh test đọc ngưỡng từ `threshold.json`
-để tính precision và recall. mAP vẫn dùng toàn bộ thứ hạng dự đoán.
+[Notebook Colab](notebooks/n20_colab.ipynb) có ô lưu `runs/` vào Drive và xuất ZIP. Nếu viết báo cáo trên máy, dùng tùy chọn xuất mặc định để lấy `runs/` và giữ báo cáo đang viết. Nếu viết trên Colab, xem cách lấy `REPORT-colab.md` trong [hướng dẫn nộp](SUBMISSION.md#kiểm-và-gửi).
+
+Hai lệnh so sánh lưu thành hai tệp `compare_*.json`. Lệnh test đọc ngưỡng từ `threshold.json` để tính precision và recall. mAP vẫn dùng toàn bộ thứ hạng dự đoán.
+
+### Dùng dữ liệu N18
+
+Thay hai lệnh chuẩn bị dữ liệu và tạo ảnh đêm ở bước 1 bằng lệnh dưới đây. Đổi `path/to/n18/data.yaml` thành đường dẫn YAML của bạn và kiểm tra đã có tập test độc lập trước khi chọn kỹ thuật.
+
+```bash
+python tools/prepare_data.py --source "path/to/n18/data.yaml" --keep-splits --name n18
+python tools/make_night.py --data data/n18/data.yaml --preview
+```
+
+Lệnh đầu tạo `data/n18/data.yaml`. Trong các lệnh train và đánh giá ở những bước sau, đổi `data/construction-ppe/` thành `data/n18/`. Dùng `data/n18/data.yaml` cho baseline, HSV, WSD và mọi phép đánh giá. Với run trộn ảnh đêm, thêm `--train-mix 0.5` ở bước 3 để tạo `data/n18/data_mix.yaml`, rồi dùng YAML đó để train run `mix`.
+
+Nếu ảnh đến từ video hay phiên chụp, thêm `--group '^(.+?)_f\d+$'` và chỉnh regex theo tên file. Lệnh báo lỗi nếu cùng mã nguồn xuất hiện ở nhiều split. Nếu đổi dữ liệu hoặc tham số, dùng tên dataset và cấu hình mới để giữ log cũ. Nếu dùng ảnh đêm thật, tạo `data_night.yaml` cạnh YAML ngày trước khi chạy `make_night.py`. Lệnh `--train-mix` giữ nguyên tập đo khó.
 
 ## Menu kỹ thuật
 
