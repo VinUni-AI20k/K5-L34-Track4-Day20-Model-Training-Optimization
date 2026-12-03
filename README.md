@@ -1,7 +1,7 @@
 # Lab N20 · Ca đêm của bạn
 
-**Đề bài, cả lab chỉ có một câu:** lấy một model nhỏ, đo nó ban ngày và ban đêm, rồi dùng **ít nhất 3 kỹ thuật
-training** để nó khá hơn ban đêm mà không tụt ban ngày, và **chứng minh** điều đó bằng một phép so sánh công bằng.
+Lấy một model nhỏ và đo trên điều kiện thường và điều kiện khó. Thử **ít nhất 3 kỹ thuật training** để cải thiện
+điều kiện khó, rồi so sánh với baseline trên cả hai điều kiện. Báo cáo cả những kỹ thuật chưa cải thiện.
 
 **Model và dataset là tuỳ chọn: dùng của riêng bạn.** Bài toán (detection, classification, segmentation, pose…),
 framework, kỹ thuật, thứ tự thử: **bạn chọn.** "Đêm" chỉ là điều kiện khó mặc định; bài của bạn có thể là mưa, ảnh
@@ -15,6 +15,18 @@ việc bạn chẩn đoán đúng, thay đổi có lý do, và đo trung thực,
 > lập ngân sách GPU, mô phỏng may rủi giữa các seed, chọn ngưỡng cho ca đêm, tự chấm theo rubric.
 >
 > [![Trang đầu của hướng dẫn](assets/guide-cover.jpg)](guide/index.html)
+
+Làm theo hình thức cá nhân hoặc nhóm được giao trong lớp. Xem [tên fork và kênh nộp](SUBMISSION.md#tên-repo-và-kênh-nộp) trước khi bắt đầu.
+
+## Bước 0. Tạo fork và chuẩn bị máy
+
+1. Đăng nhập GitHub, mở [repo đề](https://github.com/VinUni-AI20k/K5-L34-Track4-Day20-Model-Training-Optimization) và bấm **Fork**.
+2. Đặt tên theo [mẫu cá nhân hoặc nhóm](SUBMISSION.md#tên-repo-và-kênh-nộp), chọn **Create fork**, rồi kiểm tra fork hiện **Public**.
+3. Trên fork, chọn **Code → HTTPS** và clone URL đó. Chạy `git clone <URL-HTTPS-của-fork>` rồi mở terminal ở thư mục vừa clone. Nếu dùng Colab, tải notebook của fork lên Colab và dán URL HTTPS của fork vào ô đầu.
+4. Trên máy local, tạo và kích hoạt môi trường ảo.
+   - Windows PowerShell dùng `py -m venv .venv`, rồi `.\.venv\Scripts\Activate.ps1`. Nếu PowerShell chặn lệnh kích hoạt, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh dưới.
+   - macOS/Linux dùng `python3 -m venv .venv`, rồi `source .venv/bin/activate`.
+   - Chạy `python -m pip install -r requirements.txt`. Nếu dùng GPU NVIDIA, kiểm tra `python -c "import torch; print(torch.cuda.is_available())"`. Nếu trả về `False`, xem [hướng dẫn cài PyTorch CUDA](https://pytorch.org/get-started/locally/).
 
 ## Cần có khi nộp
 
@@ -42,19 +54,30 @@ hay LP-FT, đánh giá ngày/đêm, so sánh ghép cặp, chọn ngưỡng, vẽ
 
 ## Dùng model và dữ liệu của riêng bạn
 
-Không dùng Ultralytics thì `train.py` / `evaluate.py` không áp dụng, nhưng phần còn lại vẫn dùng được:
+Với framework riêng, dùng lệnh train và đánh giá của bạn. Chọn công cụ bên dưới theo định dạng đầu ra.
 
 | Công cụ | Với model / dataset của bạn |
 |---|---|
 | `prepare_data.py`, `make_night.py` | chạy được trên mọi thư mục `images/` + `labels/` (nhãn YOLO) hoặc chỉ ảnh; classification: tự chia theo thư mục lớp, chỉ dùng `make_night.py` để làm bản "đêm" |
-| `compare.py` | chỉ cần mỗi run có `runs/<tên>_s<seed>/eval_val.json` theo dạng tối thiểu bên dưới |
-| `verify.py` | chỉ kiểm REPORT, bảng thí nghiệm, và mỗi run trong bảng có thư mục `runs/<tên>/` không rỗng |
+| `compare.py` | Đọc metric từ `runs/<tên>_s<seed>/eval_val.json`. Dùng `--metric` để chỉ định metric. |
+| `plots.py` | Đường cong dùng `results.csv` theo định dạng Ultralytics. Chế độ `--bars` đọc `day.map50_95` và `night.map50_95`. Với accuracy hoặc IoU, vẽ từ log của framework bạn dùng. |
+| `calibrate.py` | Chỉ dùng khi cần chốt ngưỡng. Script cần `day.curves` và `night.curves` trong `eval_val.json`, gồm `conf`, `precision` và `recall` theo cùng dãy ngưỡng. |
+| `verify.py` | kiểm REPORT, log và số đo của từng run, ≥ 3 cấu hình kỹ thuật, ≥ 2 seed ghép cặp và bằng chứng test |
 
-`eval_val.json` tối thiểu (tên metric tuỳ bạn, `compare.py --metric night.acc`):
+Ví dụ `eval_val.json` cho bài đo accuracy
 
 ```json
 {"day": {"acc": 0.91}, "night": {"acc": 0.74}}
 ```
+
+Nếu dùng `compare.py`, ví dụ với `base` và `mix` đã chạy trên cùng ít nhất hai seed, chạy cả hai lệnh sau.
+
+```bash
+python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric day.acc
+python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric night.acc
+```
+
+Nếu tự tính, ghi hiệu từng cặp seed và khoảng tin cậy cho cả hai điều kiện trong REPORT.
 
 Điều kiện khó không phải đêm? Viết rõ trong REPORT mục 1 bạn chọn điều kiện gì, vì sao nó quan trọng với người
 dùng, và val/test của điều kiện đó lấy từ đâu.
@@ -62,7 +85,7 @@ dùng, và val/test của điều kiện đó lấy từ đâu.
 ## Đường đi: năm bước
 
 ```bash
-pip install -r requirements.txt                       # Python 3.10-3.13; Colab: chạy trong một ô với dấu !
+python -m pip install -r requirements.txt             # Python 3.10–3.13, trong môi trường ảo
 
 # 0 · chạy thử 1 phút, chỉ để biết máy chạy được
 python tools/prepare_data.py --source coco8
@@ -71,24 +94,42 @@ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=320
 # 1 · baseline: dữ liệu sạch, "đêm", train, đo ngày + đêm (ví dụ với dataset mặc định; thay bằng của bạn)
 python tools/prepare_data.py --source construction-ppe          # hoặc: --source path/to/n18/data.yaml --keep-splits
 python tools/make_night.py --data data/construction-ppe/data.yaml --preview
-python tools/train.py --name base_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0
-python tools/evaluate.py runs/base_s0 --data data/construction-ppe/data.yaml
+python tools/train.py --name base_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/base_s0 --data data/construction-ppe/data.yaml --night-preview
 
 # 2 · chẩn đoán
 python tools/plots.py runs/base_s0
 
-# 3 · cải tiến: mỗi lần một thay đổi, cùng seed để ghép cặp (ví dụ lịch WSD)
-python tools/train.py --name wsd_s0 --schedule wsd --decay 0.2 data=... epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
+# 3 · thử ba kỹ thuật, mỗi lần một thay đổi và giữ seed 0
+python tools/make_night.py --data data/construction-ppe/data.yaml --train-mix 0.5
+python tools/train.py --name mix_s0 data=data/construction-ppe/data_mix.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
+python tools/train.py --name hsv_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002 hsv_v=0.7
+python tools/train.py --name wsd_s0 --schedule wsd --decay 0.2 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/mix_s0 --data data/construction-ppe/data.yaml
+python tools/evaluate.py runs/hsv_s0 --data data/construction-ppe/data.yaml
+python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml
 
-# 4 · chứng minh: seed thứ hai cho cả hai bên, so sánh ghép cặp, ngưỡng cho ca đêm, test một lần
+# 4 · chọn theo val và chạy seed thứ hai cho baseline và kỹ thuật đã chọn
+# Ví dụ nếu chọn WSD. Giữ nguyên cấu hình ở trên, chỉ đổi seed.
+python tools/train.py --name base_s1 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=1 optimizer=AdamW lr0=0.002
+python tools/train.py --name wsd_s1 --schedule wsd --decay 0.2 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=1 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/base_s1 --data data/construction-ppe/data.yaml
+python tools/evaluate.py runs/wsd_s1 --data data/construction-ppe/data.yaml
 python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*"
+python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric day.map50_95
 python tools/calibrate.py runs/wsd_s0 --rule recall --target 0.45
 python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test --final
 python verify.py
 ```
 
+Xem ảnh dự đoán và nhãn của **val đêm** trong `runs/_val/base_s0_val_night/`. Đưa 2–3 ví dụ vào REPORT. Nếu dùng ảnh thật, chỉ chọn ảnh được phép công khai.
+
 Bản Colab: [`notebooks/n20_colab.ipynb`](notebooks/n20_colab.ipynb): cùng các lệnh trên, có ô lưu `runs/` vào Google
-Drive để phiên bị ngắt thì không mất.
+Drive và xuất riêng hồ sơ để nộp. `prepare_data.py` giữ thư mục đã tồn tại. Muốn chia lại, chọn `--name` mới.
+Với dữ liệu N18 dùng `--keep-splits`, kiểm tra đã có tập test độc lập trước khi chọn kỹ thuật. Nếu ảnh đến từ video hay phiên chụp, thêm `--group '^(.+?)_f\d+$'` và chỉnh regex theo tên file. Lệnh báo lỗi nếu cùng mã nguồn xuất hiện ở nhiều split. Nếu đổi dữ liệu hoặc tham số, dùng tên dataset và cấu hình mới để giữ log cũ. Nếu dùng đêm thật,
+khai báo nó trong `data_night.yaml`. Lệnh `--train-mix` chỉ thêm bản đêm giả vào train và giữ nguyên tập đo khó.
+Hai lệnh so sánh lưu thành hai tệp `compare_*.json`. Lệnh test đọc ngưỡng từ `threshold.json`
+để tính precision và recall. mAP vẫn dùng toàn bộ thứ hạng dự đoán.
 
 ## Menu kỹ thuật
 
@@ -133,12 +174,12 @@ và *độ dao động*, chưa "chứng minh" được gì. Viết đúng như v
 Baseline và "trộn ảnh đêm 50%" trên `construction-ppe`, `yolo26n`, 12 epoch, `imgsz=416`, AdamW lr 0.002, 2 seed.
 Đây là ví dụ để bạn biết đầu ra trông thế nào, **không phải đáp án**: chỉ 12 epoch và đêm là đêm giả.
 
-| Run | Ngày mAP50-95 | Đêm mAP50-95 | Đêm tụt | Phút |
+| Run | Ngày mAP50-95 | Đêm mAP50-95 | Chênh ngày − đêm | Phút |
 |---|---:|---:|---:|---:|
-| base_s0 | 0.378 | 0.256 | −0.122 | 4.9 |
-| base_s1 | 0.388 | 0.272 | −0.116 | 5.1 |
-| mix_s0 | 0.402 | 0.339 | −0.062 | 7.8 |
-| mix_s1 | 0.403 | 0.336 | −0.067 | 6.4 |
+| base_s0 | 0.378 | 0.256 | 0.122 | 4.9 |
+| base_s1 | 0.388 | 0.272 | 0.116 | 5.1 |
+| mix_s0 | 0.402 | 0.339 | 0.063 | 7.8 |
+| mix_s1 | 0.403 | 0.336 | 0.067 | 6.4 |
 
 `compare.py` (đêm): hiệu +0.083 và +0.065, trung bình **+0.074**; ngày cũng +0.019. Đọc đúng mức: hai seed cùng
 hướng, p nhỏ nhất có thể là 0.5, đêm là đêm giả cùng bộ lọc với train. Và một **cái bẫy thật**: `data_mix.yaml` có
@@ -172,19 +213,31 @@ lần đầu rồi tự lập kế hoạch; trang *Ngân sách GPU* trong hướ
 
 ## Vài luật nhỏ
 
-- **Không chọn gì trên test.** Epoch, ngưỡng, kỹ thuật, seed: chọn trên val. `evaluate.py --split test` cần thêm
-  `--final` và ghi lại mỗi lần chạy vào `runs/TEST_LOG.txt`; chạy nhiều lần thì báo đúng số lần.
+- **Chốt trên val.** Chọn epoch, ngưỡng, kỹ thuật và seed trước khi chạy test. `evaluate.py --split test --final`
+  đọc ngưỡng val đêm từ `threshold.json` và tính precision/recall ở ngưỡng đó. mAP vẫn dùng thứ hạng dự đoán.
+  Lệnh ghi giờ, run và ngưỡng vào `runs/TEST_LOG.txt`. Nếu lần đo bị lỗi trước khi lưu kết quả, chạy lại và ghi số lượt cùng lý do. Khi đã có kết quả, dùng lại số đo đó.
 - **License.** Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho lab thì được; đưa vào sản phẩm đóng thì phải
   xem license. Ghi license dữ liệu trong REPORT.
-- **Không nộp `.pt`, không nộp dataset.** `.gitignore` đã chặn sẵn `data/`, `*.pt`, `runs/**/weights/`.
+- **Không nộp `.pt`, không nộp dataset.** `.gitignore` chỉ cho Git thêm các tệp hồ sơ đã liệt kê trong `runs/`. Đặt ảnh lỗi được phép chia sẻ ở `figures/`.
 
 ## Cấu trúc
 
 ```
-README.md  REPORT.md  RUBRIC.md  verify.py  requirements.txt
+README.md  SUBMISSION.md  REPORT.md  RUBRIC.md  verify.py  requirements.txt
 guide/index.html          hướng dẫn tương tác (mở bằng trình duyệt)
 notebooks/n20_colab.ipynb bản Colab
 tools/                    đồ nghề tuỳ chọn (mỗi file có --help)
 assets/                   hình cho README
-data/  runs/              sinh ra khi chạy (không commit)
+data/                     dữ liệu local
+runs/                     nộp log và số đo theo SUBMISSION.md
 ```
+
+## Nộp bài
+
+[Xem hướng dẫn nộp](SUBMISSION.md). Chạy `python verify.py` sau khi hoàn thiện REPORT. Đưa REPORT và log lên fork Public rồi nộp URL theo thông báo của lớp.
+
+## Góp ý bài lab (30 giây)
+
+[Mở form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform).
+Chọn đúng Level và Day 20, ghi **Track 4 · Ca đêm của bạn** trong phần góp ý để tránh nhầm với lab Day 20 khác.
+Nếu form chưa có mục L4 Day 20, gửi góp ý qua kênh lớp do Coach thông báo.

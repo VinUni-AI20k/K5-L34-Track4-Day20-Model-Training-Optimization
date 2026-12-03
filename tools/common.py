@@ -1,6 +1,7 @@
 """Shared helpers for the N20 lab tools: dataset yaml I/O, run metadata, small math."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -16,27 +17,27 @@ IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
 def load_yaml(p: str | Path) -> dict:
-    with open(p) as f:
+    with open(p, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
 def save_yaml(d: dict, p: str | Path) -> None:
     Path(p).parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         yaml.safe_dump(d, f, sort_keys=False, allow_unicode=True)
 
 
 def split_dir(data_yaml: str | Path, split: str) -> Path | None:
     """Absolute image directory of one split of a YOLO data.yaml (None if the split is absent)."""
+    data_yaml = Path(data_yaml).resolve()
     d = load_yaml(data_yaml)
     rel = d.get(split)
     if not rel:
         return None
-    root = Path(d.get("path") or Path(data_yaml).parent)
-    if not root.is_absolute():
-        root = (Path(data_yaml).parent / root).resolve()
-    p = Path(rel)
-    return p if p.is_absolute() else root / p
+    if not isinstance(rel, str):
+        raise ValueError(f"{data_yaml}: split {split} phải trỏ tới một thư mục ảnh")
+    root = data_yaml.parent / (d.get("path") or ".")
+    return (root / rel).resolve()
 
 
 def label_for(img: Path) -> Path | None:
@@ -81,14 +82,22 @@ def env_info() -> dict:
             "device": dev, "platform": platform.platform(), "git": git_hash()}
 
 
+def file_digest(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def write_json(d: dict, p: str | Path) -> None:
     Path(p).parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=1, ensure_ascii=False)
 
 
 def read_json(p: str | Path) -> dict:
-    with open(p) as f:
+    with open(p, encoding="utf-8") as f:
         return json.load(f)
 
 

@@ -44,14 +44,14 @@ def main():
     ap.add_argument("--a", required=True, help='baseline runs, glob, e.g. "runs/base_s*"')
     ap.add_argument("--b", required=True, help='technique runs, glob, e.g. "runs/wsd_s*"')
     ap.add_argument("--metric", default="night.map50_95", help="key path inside eval_<split>.json")
-    ap.add_argument("--split", default="val")
+    ap.add_argument("--split", default="val", choices=["val"])
     ap.add_argument("--boot", type=int, default=10000)
     a = ap.parse_args()
 
     A, B = collect(a.a, a.metric, a.split), collect(a.b, a.metric, a.split)
     seeds = sorted(set(A) & set(B))
-    if not seeds:
-        raise SystemExit("no paired seeds: name runs like base_s0, wsd_s0 and run tools/evaluate.py on each")
+    if len(seeds) < 2:
+        raise SystemExit(f"cần ≥ 2 seed ghép cặp, hiện có {seeds}. Đo cùng seed cho baseline và cấu hình chốt.")
     d = np.array([B[s] - A[s] for s in seeds])
     rng = np.random.default_rng(20261203)
     boot = rng.choice(d, size=(a.boot, len(d)), replace=True).mean(1)
@@ -71,11 +71,14 @@ def main():
     else:
         verdict = "not enough evidence either way: the CI crosses 0 (this is NOT 'the same')"
     print("verdict:", verdict)
-    name = f"compare_{Path(a.a).name.rstrip('*').rstrip('_s')}_vs_{Path(a.b).name.rstrip('*').rstrip('_s')}"
+    stems = [Path(pattern).name.removesuffix("*").removesuffix("_s") for pattern in (a.a, a.b)]
+    left, right, metric = (re.sub(r"[^\w.-]+", "_", value) for value in (*stems, a.metric))
+    path = RUNS / f"compare_{left}_vs_{right}_{a.split}_{metric}.json"
     write_json({"metric": a.metric, "split": a.split, "seeds": seeds, "a": [A[s] for s in seeds],
                 "b": [B[s] for s in seeds], "diff": d.round(5).tolist(), "mean": round(float(d.mean()), 5),
-                "ci95": [round(float(lo), 5), round(float(hi), 5)], "p_signflip": p, "verdict": verdict},
-               RUNS / f"{name}.json")
+                "ci95": [round(float(lo), 5), round(float(hi), 5)], "p_signflip": p, "verdict": verdict}, path)
+    print("saved:", path)
+
 
 
 if __name__ == "__main__":

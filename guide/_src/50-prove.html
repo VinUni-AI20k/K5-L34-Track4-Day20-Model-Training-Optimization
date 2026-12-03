@@ -82,13 +82,14 @@
 <pre class="term">$ python tools/evaluate.py runs/mix_s0 --data data/construction-ppe/data.yaml --split test
 <span class="r">test is for the final model only: add --final</span>
 
-$ python tools/evaluate.py runs/mix_s0 --data ... --split test --final
+$ python tools/calibrate.py runs/mix_s0
+$ python tools/evaluate.py runs/mix_s0 --data data/construction-ppe/data.yaml --split test --final
+P/R tại ngưỡng đã khóa 0.2700.
 day   test: mAP50-95 ...
 night test: mAP50-95 ...
-$ cat runs/TEST_LOG.txt
-2026-12-10 15:42:07  runs/mix_s0/weights/best.pt</pre>
+<span class="d"># Xem số dòng trong runs/TEST_LOG.txt.</span></pre>
       <div class="col"><div class="who">
-        <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>chạy test lần hai vì lần một lỗi đường dẫn; ghi "2 lần, lần 1 lỗi" trong REPORT</span>
+        <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>nếu lần đo lỗi trước khi lưu kết quả, chạy lại và ghi số lượt trong log cùng lý do vào REPORT</span>
         <span class="tag" style="--c:var(--bad);--ct:var(--badt)">trần 50</span><span>thấy test đêm thấp, quay lại tăng <code>hsv_v</code>, đo test lại, báo con số mới</span>
         <span class="tag" style="--c:var(--bad);--ct:var(--badt)">trần 50</span><span>chọn ngưỡng 0.25 "vì trên test recall đêm đẹp nhất"</span>
         <span class="tag" style="--c:var(--ok);--ct:var(--okt)">được</span><span>test đêm thấp hơn val đêm 0.04; giải thích là val nhỏ và đã bị chọn nhiều lần (winner's curse)</span></div>

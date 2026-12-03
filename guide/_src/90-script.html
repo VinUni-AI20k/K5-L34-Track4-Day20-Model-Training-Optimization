@@ -87,10 +87,10 @@ function setTerm(node,text){const btn=$(".copy",node);node.innerHTML=text;if(btn
 /* ================= brief ================= */
 const REQ=[
  {c:"s4",t:"Baseline có số ngày và đêm",d:"Model và dataset của bạn (hoặc mặc định), đã chia sạch, một lệnh chạy lại được. Metric của bài bạn trên val điều kiện thường và val điều kiện khó, ghi cả LR thật sự.",g:"yolo26n, construction-ppe chia 600/200/200, 30 epoch, imgsz 640, AdamW lr 0.002 (đặt tay vì auto bỏ qua lr0). Val ngày mAP50-95 0.41, val đêm 0.22. 14 phút trên T4.",w:"\"Baseline: mAP 0.62\". Không biết ngày hay đêm, val hay test, coco128 hay gì."},
- {c:"s3",t:"Chẩn đoán",d:"Đọc đường cong: underfit, overfit, chưa hội tụ, lệch miền? Xem 10–20 ảnh đêm model sai. Viết 2–3 giả thuyết kiểm được.",g:"mAP ngày còn tăng ở epoch 30 → chưa hội tụ. Ảnh đêm sai chủ yếu là người mặc áo tối và vật nhỏ ở xa; vật lớn vẫn đúng. Giả thuyết: (1) train không có ảnh tối, (2) 30 epoch quá ít.",w:"\"Model kém ban đêm vì đêm tối.\""},
+ {c:"s3",t:"Chẩn đoán",d:"Đọc đường cong và xem dự đoán trên val đêm. Chọn 2–3 ví dụ sai cho REPORT. Viết 2–3 giả thuyết kiểm được.",g:"mAP ngày còn tăng ở epoch 30 → chưa hội tụ. Ảnh đêm sai chủ yếu là người mặc áo tối và vật nhỏ ở xa; vật lớn vẫn đúng. Giả thuyết: (1) train không có ảnh tối, (2) 30 epoch quá ít.",w:"\"Model kém ban đêm vì đêm tối.\""},
  {c:"s2",t:"≥ 3 kỹ thuật, mỗi lần đổi một thứ",d:"Mỗi kỹ thuật có giả thuyết, lệnh, kết quả (cả khi thất bại). Đổi một thứ mỗi lần để biết cái gì gây ra thay đổi.",g:"(1) trộn 50% ảnh đêm: đêm +0.08, ngày −0.003. (2) hsv_v 0.7: đêm +0.02. (3) WSD thay linear: không khác biệt, giải thích vì sao 30 epoch quá ngắn để thấy. Phút GPU mỗi run có trong bảng.",w:"Một run đổi cùng lúc model s, imgsz 800, 60 epoch, mixup. Đêm +0.1: không biết nhờ cái nào."},
  {c:"s5",t:"So sánh công bằng",d:"Kỹ thuật chốt vs baseline trên ≥ 2 seed ghép cặp. Ngưỡng chọn trên val đêm. Test chạm một lần.",g:"compare.py, 3 seed: đêm +0.071 [+0.058, +0.083], ngày −0.004 [−0.011, +0.002]. Ngưỡng 0.21 (recall đêm ≥ 0.45, val đêm). Test một lần: đêm 0.29.",w:"Mix_s0 hơn base_s0 0.01 → \"mix tốt hơn\". Ngưỡng chọn trên test."},
- {c:"s8",t:"REPORT.md + log",d:"Chín mục theo khung, bảng thí nghiệm, hình. results.csv, run.json, eval_*.json của mọi run trong bảng. Không nộp .pt.",g:"verify.py báo ĐỦ ĐỂ NỘP; mỗi dòng bảng có thư mục runs/ tương ứng; mục 9 chạy được từ repo sạch.",w:"Bảng có 6 run nhưng runs/ chỉ có 2. Số không khớp log."},
+ {c:"s8",t:"REPORT.md + log",d:"Điền chín mục, bảng thí nghiệm và hình. Mỗi run có log train và eval_val.json. Run cuối có eval_test.json và số lượt test.",g:"verify.py chạy đạt. Mục 9 chạy được từ repo sạch. Nộp URL fork Public theo SUBMISSION.md.",w:"Bảng có 6 run nhưng runs/ chỉ có 2. Số không khớp log."},
 ];
 (function(){const L=$("#reqList"),D=$("#reqDetail");
   REQ.forEach((r,i)=>{const b=h(`<button type="button"><i style="background:var(--${r.c})">${i+1}</i><span><b>${r.t}</b></span><span class="arr">→</span></button>`);
@@ -102,25 +102,28 @@ const REQ=[
 
 /* ================= setup ================= */
 const DEV={
- colab:{t:"Colab T4",s:"miễn phí, phiên có giới hạn",cmd:`<span class="d"># ô đầu notebook</span>
-$ !git clone &lt;repo-của-bạn&gt; lab && cd lab
-$ %cd lab
-$ !pip install -q ultralytics==8.4.226
-$ !nvidia-smi --query-gpu=name,memory.total --format=csv
-<span class="d"># lưu runs/ vào Drive để phiên bị ngắt không mất</span>
-$ from google.colab import drive; drive.mount('/content/drive')
-$ !mkdir -p /content/drive/MyDrive/n20_runs && ln -sfn /content/drive/MyDrive/n20_runs runs`,
-  n:[["ok","torch có sẵn trên Colab, đừng cài lại torch."],["warn","T4 là Turing: bf16 chỉ có bằng <i>giả lập</i> (rất chậm). AMP của Ultralytics dùng fp16, đúng cho T4."],["warn","Phiên có thể bị ngắt. Lưu <code>runs/</code> vào Drive; train dở thì <code>resume=True</code> với <code>last.pt</code>."]]},
+ colab:{t:"Colab T4",s:"miễn phí, phiên có giới hạn",cmd:`<span class="d"># Tải notebooks/n20_colab.ipynb từ fork và mở trên Colab.</span>
+Runtime → Change runtime type → T4 GPU
+<span class="d"># Dán URL HTTPS của fork ở ô đầu. Chạy ô Drive trước khi train.</span>
+<span class="d"># Cuối buổi: chạy ô xuất ZIP rồi giải nén vào bản clone của fork.</span>`,
+  n:[["ok","torch có sẵn trên Colab, đừng cài lại torch."],["warn","T4 là Turing: bf16 chỉ có bằng <i>giả lập</i> (rất chậm). AMP của Ultralytics dùng fp16, đúng cho T4."],["warn","Phiên có thể bị ngắt. Có thể lưu log và checkpoint lên Drive bằng ô có sẵn trong notebook."]]},
  kaggle:{t:"Kaggle",s:"T4 ×2 / P100, có hạn mức giờ mỗi tuần",cmd:`$ !pip install -q ultralytics==8.4.226
 $ !git clone &lt;repo-của-bạn&gt; /kaggle/working/lab
 $ %cd /kaggle/working/lab
 $ !python tools/prepare_data.py --source construction-ppe`,
   n:[["ok","Bật Internet trong Settings của notebook để tải dataset."],["warn","Hai GPU không làm một run nhanh gấp đôi nếu bạn không bật DDP; đơn giản hơn: chạy hai thí nghiệm song song, mỗi cái <code>device=0</code> / <code>device=1</code>."]]},
- cuda:{t:"Laptop / máy lab CUDA",s:"NVIDIA, Windows hoặc Linux",cmd:`$ python -m venv .venv && source .venv/bin/activate   <span class="d"># Windows: .venv\\Scripts\\activate</span>
-$ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-$ pip install -r requirements.txt
-$ python -c "import torch;print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"`,
-  n:[["ok","Chọn bản CUDA của torch khớp driver (xem pytorch.org/get-started)."],["warn","Windows: lỗi DataLoader nhiều worker → thử <code>workers=0</code> hoặc 2."]]},
+ windows:{t:"Windows CUDA",s:"NVIDIA, PowerShell",cmd:`$ py -m venv .venv
+$ .\\.venv\\Scripts\\Activate.ps1
+<span class="d"># Cài PyTorch CUDA theo lệnh trên pytorch.org/get-started/locally/.</span>
+$ python -m pip install -r requirements.txt
+$ python -c "import torch; print(torch.cuda.is_available())"`,
+  n:[["ok","Nếu PowerShell không cho chạy Activate.ps1, thay python bằng <code>.\\.venv\\Scripts\\python.exe</code> trong các lệnh."],["warn","Nếu DataLoader mất worker, thử <code>workers=0</code>."]]},
+ cuda:{t:"Linux CUDA",s:"NVIDIA, Bash",cmd:`$ python3 -m venv .venv
+$ source .venv/bin/activate
+<span class="d"># Cài PyTorch CUDA theo lệnh trên pytorch.org/get-started/locally/.</span>
+$ python -m pip install -r requirements.txt
+$ python -c "import torch; print(torch.cuda.is_available())"`,
+  n:[["ok","Chọn bản CUDA của PyTorch phù hợp với driver."]]},
  mps:{t:"Mac M-series",s:"MPS, đo được trong lab này",cmd:`$ python3 -m venv .venv && source .venv/bin/activate
 $ pip install -r requirements.txt
 $ python -c "import torch;print(torch.backends.mps.is_available())"
@@ -143,19 +146,21 @@ $ python tools/train.py --name base_s0 data=data/mine/data.yaml model=yolo26s.pt
 $ python tools/make_night.py --data data/mine/data.yaml
 $ python my_train.py --seed 0 --out runs/base_s0          <span class="d"># ghi log + eval_val.json</span>
 $ python my_train.py --seed 0 --out runs/mix_s0 --night-mix 0.5
-$ python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric night.map`},
+$ python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric day.acc
+$ python tools/compare.py --a "runs/base_s*" --b "runs/mix_s*" --metric night.acc`},
  {k:"hf",t:"Hugging Face / Keras / khác",s:"Trainer, Lightning, Keras fit…",u:["p","y","n","n","y","p"],cmd:`<span class="d"># ví dụ HF: lịch WSD có sẵn</span>
 $ python - &lt;&lt;'PY'
 from transformers import get_wsd_schedule   # transformers 5.x
 PY
 <span class="d"># cuối mỗi run: ghi runs/&lt;tên&gt;_s&lt;seed&gt;/eval_val.json</span>
+$ python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric day.acc
 $ python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric night.acc`},
 ];
 const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["make_night.py","bản 'đêm' của val/test, trộn vào train"],["train.py","WSD, cosine, LP-FT cho Ultralytics"],["evaluate.py","đo ngày + đêm, test một lần"],["compare.py","so sánh ghép cặp theo seed"],["calibrate.py","ngưỡng chọn trên val đêm"]];
 (function(){const P=$("#byoPick");let k=store.get("byo","def");
   const TAG={y:["y","dùng nguyên"],p:["p","một phần"],n:["n","tự thay"]};
   function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));const c=BYO.find(x=>x.k===k);
-    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===5?" (cần đường P/R theo ngưỡng; tự vẽ cũng được)":""}${c.u[i]==="p"&&i===0?" (nhãn YOLO; classification: tự chia theo thư mục lớp)":""}</span>`).join("")+`</div>`;
+    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===5?" (cần precision/recall của val ngày và đêm theo cùng dãy ngưỡng)":""}${c.u[i]==="p"&&i===0?" (nhãn YOLO; classification: tự chia theo thư mục lớp)":""}</span>`).join("")+`</div>`;
     setTerm($("#byoCmd"),c.cmd)}
   BYO.forEach(c=>{const b=h(`<button type="button" data-k="${c.k}"><b>${c.t}</b><span>${c.s}</span></button>`);b.onclick=()=>{k=c.k;store.set("byo",k);render()};P.appendChild(b)});render()})();
 
@@ -217,7 +222,7 @@ $ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml`},
     const lrArgs=auto?"":" optimizer=AdamW lr0=0.002";
     setTerm($("#cOut"),`$ python tools/train.py --name base_s0 data=data/&lt;tên&gt;/data.yaml \\
       model=${model}.pt epochs=${E} imgsz=${I} batch=${B} seed=0${lrArgs}
-$ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml
+$ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml --night-preview
 $ python tools/plots.py runs/base_s0`);
     const mf={yolo26n:1,yolo26s:2.5,yolo26m:5}[model];
     const m=rate*(I/640)**2*((N*4/3)/800)*mf*E+.5;$("#cMin").textContent=m<10?m.toFixed(1):Math.round(m);$("#cRuns").textContent=Math.max(0,Math.floor(240/m));
@@ -355,7 +360,7 @@ function lrCurve(kind,E,W,lrf,decay){const f=lrShape(kind,E,lrf,decay),wmax=Math
   $("#bPlan").innerHTML=`<span class="lbl">Kế hoạch</span><ol class="small" style="margin:0;padding-left:1.2em">
     <li><b>Baseline</b>: ${S} seed × ${M} phút = ${base} phút</li>
     <li><b>Sàng lọc</b>: ${K} cấu hình × ${Math.round(F*100)}% epoch × 1 seed = ${Math.round(screen)} phút. Giữ ${C} cấu hình tốt nhất trên val đêm.</li>
-    <li><b>Xác nhận</b>: ${C} ứng viên × ${S} seed × đủ epoch = ${final} phút. So với baseline bằng compare.py.</li></ol>
+    <li><b>Xác nhận</b>: ${C} ứng viên × ${S} seed × đủ epoch = ${final} phút. So ghép cặp với baseline. Dùng compare.py hoặc tự tính.</li></ol>
     ${used>budget?`<p class="small" style="color:var(--bad);margin:.4em 0 0">Vượt ${(used-budget).toFixed(1)} giờ: bớt cấu hình sàng lọc, hạ % epoch, hoặc 1 ứng viên.</p>`:`<p class="small muted" style="margin:.4em 0 0">Dư ${(budget-used).toFixed(1)} giờ: dành cho run lỗi, chạy lại, và test.</p>`}`}
   ["bH","bM","bK","bF","bC","bS"].forEach(i=>$("#"+i).addEventListener("input",up));up()})();
 
@@ -434,7 +439,7 @@ const RP=[
  ["2 Baseline","Lệnh, LR thật sự, phút/run, số ngày và đêm.","yolo26n, 30 epoch, 640, batch 16, AdamW lr 0.002 (auto sẽ chọn 0.000625 với nc = 12). 14 phút trên T4. Val ngày 0.41, đêm 0.22.","\"mAP 0.41.\""],
  ["3 Chẩn đoán","Đường cong + ảnh sai → giả thuyết.","Ngày phẳng từ epoch 22; đêm phẳng ở 0.22 (hình). 15 ảnh đêm sai: 11 là người áo tối / xa, 3 là vùng chói đèn. Giả thuyết: (1) train thiếu ảnh tối, (2) nhiễu che chi tiết vật nhỏ.","\"Đêm tối nên model kém.\""],
  ["4 Thí nghiệm","Bảng: mỗi run đổi một thứ; cả kỹ thuật thất bại.","5 dòng: base, mix, hsv, lpft, wsd. WSD: +0.003 đêm, nằm trong dao động seed: ghi \"không thấy tác dụng ở 30 epoch\" thay vì bỏ dòng.","Bảng chỉ có run thắng."],
- ["5 So sánh công bằng","compare.py ≥ 2 seed, đêm và ngày, đọc đúng.","mix vs base, 3 seed: đêm +0.071 [+0.058, +0.083]; ngày −0.004 [−0.011, +0.002]. Ba seed đều cùng hướng; p nhỏ nhất có thể là 0.25 nên không nói \"có ý nghĩa thống kê\".","\"mix hơn base 0.07 (p < 0.05)\" với 2 seed."],
+ ["5 So sánh công bằng","Ghi hiệu từng cặp và khoảng tin cậy cho cả ngày và đêm. Dùng compare.py hoặc tự tính.","mix vs base, 3 seed: đêm +0.071 [+0.058, +0.083]; ngày −0.004 [−0.011, +0.002]. Ba seed đều cùng hướng; p nhỏ nhất có thể là 0.25 nên không nói \"có ý nghĩa thống kê\".","\"mix hơn base 0.07 (p < 0.05)\" với 2 seed."],
  ["6 Ngưỡng cho ca đêm","Quy tắc, ngưỡng ngày vs đêm, recall đêm ở mỗi ngưỡng.","Quy tắc: recall đêm ≥ 0.45. Ngưỡng chọn trên val ngày (F1) 0.38 → recall đêm 0.52. Chọn trên val đêm: 0.19 → recall đêm 0.70, precision 0.61. Đề xuất: robot đổi ngưỡng theo giờ.","\"Dùng 0.5 như mặc định.\""],
  ["7 Test","Model + ngưỡng đã chốt; số lần chạy test.","mix_s0 + ngưỡng 0.19: test đêm recall 0.66, mAP 0.27 (val 0.29). Chạy test 1 lần (TEST_LOG). Thấp hơn val một chút: đúng như kỳ vọng sau khi chọn trên val.","Số test được báo nhưng TEST_LOG có 5 dòng."],
  ["8 Hạn chế","Đêm giả, ít seed, ít ảnh, một nguồn…","Đêm giả: train và test cùng bộ lọc → cải thiện có thể là học thuộc bộ lọc. Chưa có ảnh đêm thật. 3 seed. Nếu có 200 ảnh đêm thật: dùng 50 làm test đêm thật trước, rồi mới train.","\"Không có hạn chế.\""],
@@ -453,7 +458,7 @@ const CAPS=["Dùng test để chọn epoch / ngưỡng / kỹ thuật / seed","S
     $("#rbTotal").textContent=fin;$("#rbTotal").style.color=cap?"var(--bad)":"";$("#rbCapNote").textContent=cap?`bị trần 50 (không trần: ${t})`:"trên 110 (100 + 10 bonus)";store.set("rubric",s)}up()})();
 
 /* ================= checklist ================= */
-const CK=["Baseline: lệnh + số ngày + số đêm + LR thật sự","Đường cong đã xem, ảnh đêm sai đã xem (≥ 10 ảnh)","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mọi run trong bảng có results.csv + run.json + eval_val.json","Baseline và kỹ thuật chốt có ≥ 2 seed ghép cặp (_s0, _s1)","compare.py cho đêm và cho ngày","Ngưỡng chọn trên val đêm (calibrate.py)","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói về đêm giả vs đêm thật","Không có .pt, không có data/ trong commit","python verify.py → ĐỦ ĐỂ NỘP"];
+const CK=["Baseline: lệnh + số ngày + số đêm + LR thật sự","Đã xem đường cong và đưa 2–3 ví dụ lỗi val đêm vào REPORT","≥ 3 kỹ thuật, mỗi cái một giả thuyết, mỗi run đổi một thứ","Mỗi run có log train và eval_val.json","Mục So sánh ghi hai tên cấu hình và có ≥ 2 seed chung","Đã ghi hiệu từng cặp seed và khoảng tin cậy cho ngày và đêm","Chốt ngưỡng trên val đêm nếu bài có ngưỡng","Test chạy đúng một lần (hoặc ghi rõ số lần)","Mục Hạn chế nói về đêm giả vs đêm thật","Không có .pt, không có data/ trong commit","python verify.py đạt và fork Public có đủ hồ sơ"];
 (function(){const L=$("#ckList"),s=store.get("ck",{});CK.forEach((t,i)=>{const l=h(`<label class="check"><input type="checkbox" ${s[i]?"checked":""}> <span>${t}</span></label>`);L.appendChild(l);$("input",l).addEventListener("change",up)});
   function up(){const st={};let n=0;$$("input",L).forEach((x,i)=>{st[i]=x.checked;if(x.checked)n++});store.set("ck",st);$("#ckN").textContent=`${n}/${CK.length}`}up()})();
 
@@ -467,7 +472,7 @@ const FIX=[
  ["Colab ngắt giữa chừng","Link <code>runs/</code> vào Drive (trang Chạy ở đâu). Tiếp tục: <code>yolo train resume model=runs/&lt;tên&gt;/weights/last.pt</code>."],
  ["mAP = 0 suốt quá trình train","Mở <code>runs/&lt;tên&gt;/train_batch0.jpg</code> và <code>val_batch0_labels.jpg</code>: box có đúng chỗ không? Kiểm <code>names</code> trong data.yaml, đường dẫn labels/ cạnh images/."],
  ["evaluate.py: no data_night.yaml","Chạy <code>tools/make_night.py --data ...</code> trước, cho đúng dataset."],
- ["compare.py: no paired seeds","Đặt tên run kết thúc bằng <code>_s0</code>, <code>_s1</code>… và chạy <code>evaluate.py</code> cho từng run."],
+ ["compare.py: no paired seeds","Đặt tên run kết thúc bằng <code>_s0</code>, <code>_s1</code>… và lưu <code>eval_val.json</code> cho từng run."],
  ["Kết quả khác nhau dù cùng seed","Bình thường trên GPU (thuật toán không tất định của cuDNN, AMP). Đó là lý do cần nhiều seed và so sánh ghép cặp."],
  ["Dataset images not found / missing path","data.yaml do prepare_data.py ghi đường dẫn tuyệt đối. Chuyển repo sang máy hoặc thư mục khác (Colab ↔ laptop) → chạy lại prepare_data.py và make_night.py."],
  ["AGPL là gì, có sao không?","Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho học tập thì được; phân phối sản phẩm hoặc chạy dịch vụ dùng chúng thì phải công bố mã nguồn theo AGPL hoặc mua license."],

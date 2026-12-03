@@ -1,0 +1,45 @@
+# Nộp bài Day 20 Track 4
+
+## Tên repo và kênh nộp
+
+Dùng fork **Public** theo [Bước 0](README.md#bước-0-tạo-fork-và-chuẩn-bị-máy). Thay `<Level>` bằng `L3` hoặc `L4` theo lớp. Viết tên không dấu và không có khoảng trắng.
+
+- Cá nhân dùng `K5-<Level>-Track4-DAY20-HoVaTen-MSSV-ModelTrainingOptimization`.
+- Nếu lớp giao làm nhóm, nhóm trưởng tạo fork `K5-<Level>-Track4-DAY20-TenNhom-ModelTrainingOptimization`. Tạo `TEAM.md` ở gốc fork và ghi họ tên, MSSV, tài khoản GitHub và phần việc của từng thành viên.
+
+Nộp URL trang chính của fork vào mục Day 20 Track 4 trên kênh Coach thông báo. Nếu lớp yêu cầu từng thành viên gửi link, mỗi người gửi URL của cùng fork nhóm. Hạn mặc định là **23:59 giờ Việt Nam cùng ngày lab**, theo thông báo của lớp nếu có thay đổi.
+
+## Hồ sơ trên fork
+
+| Tệp | Cần có |
+|---|---|
+| `REPORT.md` | Đủ 9 mục trong mẫu, bảng thí nghiệm, số đo, hình và lệnh chạy lại. |
+| `runs/<cấu_hình>_s<seed>/` | Mỗi dòng trong bảng có một thư mục tương ứng. Giữ `results.csv` hoặc `training.log` và `eval_val.json`. Với Ultralytics, giữ thêm `run.json` và `args.yaml`. |
+| Kết quả ghép cặp | Ghi hiệu từng cặp seed và khoảng tin cậy cho cả hai điều kiện trong REPORT. Nếu dùng `compare.py`, giữ thêm `runs/compare_*.json`. |
+| Run cuối đã chọn | Giữ `eval_test.json`, `threshold.json` nếu bài có chọn ngưỡng, và `runs/TEST_LOG.txt`. Ghi số lượt trong mục Test, ví dụ `1 lần`. |
+
+Mục So sánh cần hai dòng theo mẫu `Baseline: base` và `Cấu hình chốt: mix`. Dùng phần tên trước `_s<seed>` của run, thay `mix` bằng cấu hình nhóm thực sự đã chọn. Giữ ít nhất ba cấu hình kỹ thuật ngoài baseline và ít nhất hai seed chung giữa baseline và cấu hình chốt.
+
+Với framework riêng, lưu `training.log` nếu không có `results.csv`. Xuất `eval_val.json` và `eval_test.json` với hai đối tượng `day` và `night`, ví dụ `{"day":{"acc":0.91},"night":{"acc":0.74}}`. Dùng `night` cho điều kiện khó của bài.
+
+Trong `eval_test.json`, thêm tên run vào trường `"run"`, ví dụ `"mix_s0"`. Mỗi lần bắt đầu đo test, thêm một dòng như `YYYY-MM-DD HH:MM:SS  mix_s0` vào `runs/TEST_LOG.txt`. Nếu có ngưỡng, thêm `threshold=0.27` vào dòng log và `"threshold": 0.27` vào JSON. Điền thời điểm, run và ngưỡng thực tế. Bộ kiểm đối chiếu tên run giữa tệp kết quả, thư mục và log. Nếu có `threshold.json`, bộ kiểm còn đối chiếu với ngưỡng đã chốt trên val.
+
+## Kiểm và gửi
+
+1. Nếu chạy Colab/Kaggle hoặc máy khác, sao chép REPORT, log và số đo vào clone của fork. Dùng ô xuất trong notebook nếu chạy Colab. Giải nén sao cho có thư mục `runs/` thật trong clone.
+2. Chạy `python verify.py` từ thư mục gốc và đọc lại [rubric](RUBRIC.md). Đối chiếu link hình trong REPORT. Chỉ đưa hình được phép chia sẻ vào fork Public.
+3. Thêm REPORT và hồ sơ trong `runs/`. Git đã bỏ qua ảnh sinh tự động từ train/val, dữ liệu và trọng số. Nếu làm nhóm, thêm `TEAM.md`. Nếu REPORT dẫn ảnh lỗi, lưu bản được phép chia sẻ vào `figures/` và thêm từng ảnh đã chọn.
+
+```bash
+git add -- REPORT.md runs/
+git diff --cached --name-only
+```
+
+Nếu danh sách còn tệp đã stage từ trước và không được phép chia sẻ, bỏ tệp đó bằng `git restore --staged -- <đường-dẫn>`. Khi danh sách đúng, commit và push.
+
+```bash
+git commit -m "Nop lab Day 20 Track 4"
+git push -u origin main
+```
+
+Mở fork trong cửa sổ ẩn danh, kiểm tra REPORT và log rồi nộp URL trang chính của fork.

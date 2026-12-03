@@ -10,7 +10,8 @@ the scene (headlights, reflections, people in dark clothes). If you have real ni
 Output, next to the day data:
   data/<name>/night/images/{val,test}, data/<name>/night/labels/{val,test}
   data/<name>/data_night.yaml   (train = day train, val/test = night)
-  data/<name>/night/preview.jpg (day vs night, with --preview)
+  data/<name>/night/preview.jpg (day vs night, with --preview on the first run)
+An existing data_night.yaml is kept, including when it points at real night images.
 Works for any image dataset: YOLO layout (images/ + labels/, labels copied unchanged) or a classification layout
 (split/class/img.jpg, the class folders are kept). For classification write a tiny data.yaml yourself:
   path: /abs/path/to/mydata
@@ -21,7 +22,7 @@ Every image is transformed with its own seed (hash of file name + --seed), so re
 
 Data mixture (a training technique, optional):
   python tools/make_night.py --data data/<name>/data.yaml --train-mix 0.5
-adds night copies of 50% of the TRAIN images (different seed) and writes data/<name>/data_mix.yaml
+adds night copies of 50% of the TRAIN images in a separate folder and writes data/<name>/data_mix.yaml
 (train = day + night copies, val = day val, so checkpoint selection stays comparable with the baseline).
 Caveat to write in your report: if you train on this generator and measure on this generator, part of the
 gain is "learning the generator". Check on real night photos if you can.
@@ -30,8 +31,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -68,75 +69,106 @@ def seed_for(name: str, seed: int) -> int:
     return int(hashlib.sha1(f"{name}:{seed}".encode()).hexdigest()[:8], 16)
 
 
+def write_night_copy(image: Path, dest: Path, labels: Path, seed: int, strength: float) -> None:
+    rng = np.random.default_rng(seed_for(image.name, seed))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(image) as im:
+        nightify(im, rng, strength).save(dest, quality=int(rng.integers(55, 75)))
+    label = label_for(image)
+    if label is not None:
+        labels.parent.mkdir(parents=True, exist_ok=True)
+        labels.write_text(label.read_text(encoding="utf-8") if label.exists() else "", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="day data.yaml from prepare_data.py")
-    ap.add_argument("--splits", nargs="+", default=["val", "test"])
+    ap.add_argument("--splits", nargs="+", default=["val", "test"], choices=["val", "test"])
     ap.add_argument("--strength", type=float, default=1.0, help="0.5 = dusk, 1 = night, 1.5 = very dark")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--train-mix", type=float, default=0.0, help="fraction of train images to add as night copies")
     a = ap.parse_args()
 
+    if not 0 <= a.train_mix <= 1 or not np.isfinite(a.strength) or a.strength <= 0:
+        ap.error("--train-mix phải từ 0 đến 1 và --strength phải lớn hơn 0")
     data = Path(a.data).resolve()
     root = data.parent
+    config = load_yaml(data)
+    train = split_dir(data, "train")
     night = root / "night"
-    if night.exists():
-        shutil.rmtree(night)
-    made = {}
+    night_yaml = root / "data_night.yaml"
     pairs = []
-    for s in a.splits:
-        src = split_dir(data, s)
-        if not src or not src.exists():
-            print(f"skip {s}: not in {data.name}")
-            continue
-        for p in images_in(src):
-            rng = np.random.default_rng(seed_for(p.name, a.seed))
-            rel = p.relative_to(src).with_suffix(".jpg")  # keeps class subfolders for classification
-            dst = night / "images" / s / rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            n = nightify(Image.open(p), rng, a.strength)
-            n.save(dst, quality=int(rng.integers(55, 75)))
-            lab = label_for(p)
-            if lab is not None:
-                ldst = night / "labels" / s / rel.with_suffix(".txt")
-                ldst.parent.mkdir(parents=True, exist_ok=True)
-                ldst.write_text(lab.read_text() if lab.exists() else "")
-            made[s] = made.get(s, 0) + 1
-            if len(pairs) < 6:
-                pairs.append((p, dst))
-    d = load_yaml(data)
-    cfg = {"path": str(root), "train": d["train"]}
-    for s in made:
-        cfg[s] = f"night/images/{s}"
-    if "names" in d:
-        cfg["names"] = d["names"]
-    save_yaml(cfg, root / "data_night.yaml")
-    print("night images:", made, "->", root / "data_night.yaml")
+    if night_yaml.is_file():
+        print(f"giữ nguyên tập đánh giá khó: {night_yaml}")
+    else:
+        if night.exists() or night.is_symlink():
+            ap.error(f"đã có {night}. Khai báo tập đêm hiện có trong data_night.yaml để giữ nguyên ảnh.")
+        cfg = {"path": str(root), "train": str(train)} if train is not None else {"path": str(root)}
+        if "names" in config:
+            cfg["names"] = config["names"]
+        made = {}
+        with TemporaryDirectory(prefix="make-night-", dir=root) as temp:
+            staged = Path(temp) / "night"
+            for split in a.splits:
+                source = split_dir(data, split)
+                if source is None:
+                    continue
+                if not source.is_dir():
+                    ap.error(f"không thấy thư mục ảnh {split}: {source}")
+                images = images_in(source)
+                for image in images:
+                    rel = image.relative_to(source).with_suffix(".jpg")
+                    write_night_copy(image, staged / "images" / split / rel,
+                                     staged / "labels" / split / rel.with_suffix(".txt"), a.seed, a.strength)
+                    if len(pairs) < 6:
+                        pairs.append((image, night / "images" / split / rel))
+                if images:
+                    cfg[split] = f"night/images/{split}"
+                    made[split] = len(images)
+            if not made:
+                ap.error("không có ảnh val hoặc test để tạo đêm")
+            staged_yaml = Path(temp) / "data_night.yaml"
+            save_yaml(cfg, staged_yaml)
+            if night.exists() or night.is_symlink() or night_yaml.exists():
+                ap.error("tập đêm vừa được tạo ở tiến trình khác. Chạy lại để dùng tập hiện có.")
+            staged.rename(night)
+            try:
+                staged_yaml.rename(night_yaml)
+            except OSError:
+                night.rename(staged)
+                raise
+        print("night images:", made, "->", night_yaml)
 
     if a.train_mix > 0:
-        src = split_dir(data, "train")
-        ims = images_in(src)
-        rs = np.random.default_rng(a.seed + 1000)
-        pick = rs.choice(len(ims), size=max(1, int(len(ims) * a.train_mix)), replace=False)
-        for i in sorted(pick):
-            p = ims[i]
-            rng = np.random.default_rng(seed_for(p.name, a.seed + 1000))
-            rel = p.relative_to(src)
-            rel = rel.with_name(rel.stem + "_n.jpg")
-            dst = night / "images" / "train_mix" / rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            nightify(Image.open(p), rng, a.strength).save(dst, quality=int(rng.integers(55, 75)))
-            lab = label_for(p)
-            if lab is not None:
-                ldst = night / "labels" / "train_mix" / rel.with_suffix(".txt")
-                ldst.parent.mkdir(parents=True, exist_ok=True)
-                ldst.write_text(lab.read_text() if lab.exists() else "")
-        mix = {"path": str(root), "train": [d["train"], "night/images/train_mix"], "val": d["val"]}
-        if d.get("test"):
-            mix["test"] = d["test"]
-        if "names" in d:
-            mix["names"] = d["names"]
+        if train is None or not train.is_dir():
+            ap.error("cần thư mục ảnh train để tạo ảnh trộn")
+        images = images_in(train)
+        if not images:
+            ap.error("thư mục ảnh train rỗng")
+        rng = np.random.default_rng(a.seed + 1000)
+        pick = rng.choice(len(images), size=max(1, int(len(images) * a.train_mix)), replace=False)
+        mix_name = f"night_train_mix_{a.seed}_{a.train_mix:g}_{a.strength:g}"
+        mix_dir = root / mix_name
+        if not mix_dir.is_dir():
+            with TemporaryDirectory(prefix="train-mix-", dir=root) as temp:
+                staged = Path(temp) / mix_name
+                for i in sorted(pick):
+                    image = images[i]
+                    rel = image.relative_to(train)
+                    rel = rel.with_name(rel.stem + "_n.jpg")
+                    write_night_copy(image, staged / "images" / "train" / rel,
+                                     staged / "labels" / "train" / rel.with_suffix(".txt"),
+                                     a.seed + 1000, a.strength)
+                if not mix_dir.exists():
+                    staged.rename(mix_dir)
+        mix = {"path": str(root), "train": [str(train), f"{mix_name}/images/train"]}
+        for split in ("val", "test"):
+            source = split_dir(data, split)
+            if source is not None:
+                mix[split] = str(source)
+        if "names" in config:
+            mix["names"] = config["names"]
         save_yaml(mix, root / "data_mix.yaml")
         print(f"train mix: +{len(pick)} night copies -> {root / 'data_mix.yaml'}")
 
@@ -163,4 +195,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc

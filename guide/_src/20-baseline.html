@@ -59,7 +59,7 @@ $ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=32
         <div class="rx"><label class="field">regex<input id="rxIn" type="text" value="^(.+?)_f\d+$"></label><label class="field">tên file (mỗi dòng một tên, không đuôi)<input id="rxFiles" type="text" value="cong3_sang_f0012, cong3_sang_f0013, cong1_toi_f0200, cong1_toi_f0201, img_0457"></label></div>
         <div class="files" id="rxOut" style="margin-top:.6em"></div>
       </div>
-      <div class="callout"><b class="k">Kiểm tra nhanh sau khi chia</b><code>prepare_data.py</code> in số ảnh mỗi split và cảnh báo nếu một tên file nằm ở hai split. Dữ liệu N18 đã chia theo nguồn thì dùng <code>--keep-splits</code>.</div>
+      <div class="callout"><b class="k">Kiểm tra nhanh sau khi chia</b><code>prepare_data.py</code> in số ảnh mỗi split và dừng khi tên ảnh bị trùng. Dữ liệu N18 đã chia theo nguồn thì dùng <code>--keep-splits</code>. Thêm <code>--group</code> để kiểm mã nguồn có xuất hiện ở nhiều split.</div>
     </div>
   </div>
 </section>

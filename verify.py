@@ -1,108 +1,198 @@
-"""Kiểm tra trước khi nộp. Chỉ kiểm tra những thứ bắt buộc, không quan tâm bạn dùng công nghệ gì.
 
-    python verify.py
-
-FAIL: REPORT.md thiếu mục hoặc còn trống, bảng thí nghiệm có < 4 run, run trong bảng không có log,
-      không có so sánh nhiều seed, test bị chạy mà không ghi lại.
-INFO: gợi ý để report tốt hơn (không trừ điểm).
-"""
+"""Kiểm cấu trúc và bằng chứng bài nộp N20 trước khi push. Coach chấm nội dung theo RUBRIC.md."""
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent
 SECTIONS = ["Bài toán", "Baseline", "Chẩn đoán", "Thí nghiệm", "So sánh", "Ngưỡng", "Test", "Hạn chế", "Cách chạy"]
+CONFIG = r"[A-Za-z0-9][A-Za-z0-9_-]*"
+RUN_NAME = re.compile(rf"({CONFIG})_s(\d+)")
 
 
 def sections(text: str) -> dict[str, str]:
     out = {}
-    for p in re.split(r"^##\s+", text, flags=re.M)[1:]:
-        head, _, body = p.partition("\n")
-        body = "\n".join(l for l in body.splitlines() if not l.lstrip().startswith(">")).strip()
-        out[head.strip()] = body
+    for part in re.split(r"^##\s+", text, flags=re.M)[1:]:
+        heading, _, body = part.partition("\n")
+        out[heading.strip()] = "\n".join(line for line in body.splitlines()
+                                         if not line.lstrip().startswith(">")).strip()
     return out
 
 
 def table_runs(body: str) -> list[str]:
     runs = []
     for line in body.splitlines():
+        if not line.strip().startswith("|"):
+            continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) >= 4 and cells[0] and not set(cells[0]) <= set("-: ") and cells[0].lower() != "run":
-            runs.append(cells[0].strip("`"))
+            runs.append(cells[0].strip("\x60"))
     return runs
 
 
+def load_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def has_scores(path: Path) -> bool:
+    data = load_json(path)
+    for domain in ("day", "night"):
+        group = data.get(domain)
+        if not isinstance(group, dict):
+            return False
+        if not any(type(number) in (int, float) and math.isfinite(number) for number in group.values()):
+            return False
+    return True
+
+
+def has_training_log(run: Path) -> bool:
+    results = run / "results.csv"
+    if results.is_file() and len(results.read_text(encoding="utf-8").splitlines()) >= 2:
+        return True
+    log = run / "training.log"
+    return log.is_file() and bool(log.read_text(encoding="utf-8").strip())
+
+
+def check_test_evidence(run: Path, log: list[str]) -> str | None:
+    matching = [line for line in log if run.name in re.split(r"[\s\\/]+", line)]
+    if not matching:
+        return f"{run.name}: TEST_LOG.txt chưa ghi lượt test của run này"
+
+    test = load_json(run / "eval_test.json")
+    if test.get("split", "test") != "test":
+        return f"{run.name}: eval_test.json phải chứa kết quả của tập test"
+    reported_run = test.get("run", run.name)
+    if reported_run != run.name:
+        return f"{run.name}: eval_test.json ghi run {reported_run!r}"
+
+    # Older evaluator results include the checkpoint path but no run field.
+    weights = test.get("weights")
+    if isinstance(weights, str):
+        checkpoint_dir = PurePosixPath(weights.replace("\\", "/")).parent
+        checkpoint_run = checkpoint_dir.parent.name if checkpoint_dir.name == "weights" else checkpoint_dir.name
+        if RUN_NAME.fullmatch(checkpoint_run) and checkpoint_run != run.name:
+            return f"{run.name}: eval_test.json dùng checkpoint của {checkpoint_run}"
+
+    threshold_path = run / "threshold.json"
+    if "threshold" not in test and not threshold_path.exists():
+        return None
+    threshold = test.get("threshold")
+    if type(threshold) not in (int, float) or not 0 <= threshold <= 1:
+        return f"{run.name}: eval_test.json thiếu ngưỡng test hợp lệ"
+    if threshold_path.exists():
+        chosen = load_json(threshold_path).get("chosen_on_night")
+        selected = chosen.get("threshold") if isinstance(chosen, dict) else None
+        if type(selected) not in (int, float) or not math.isclose(threshold, selected, rel_tol=0, abs_tol=1e-9):
+            return f"{run.name}: ngưỡng trong eval_test.json khác ngưỡng val trong threshold.json"
+
+    for line in matching:
+        token = re.search(r"(?:^|\s)threshold=(\S+)", line)
+        if token:
+            try:
+                recorded = float(token[1])
+            except ValueError:
+                continue
+            # Older evaluator logs printed confidence to four decimal places.
+            tolerance = 0.00005 if "\t" not in line else 1e-9
+            if math.isclose(threshold, recorded, rel_tol=0, abs_tol=tolerance):
+                return None
+    return f"{run.name}: ngưỡng trong TEST_LOG.txt không khớp eval_test.json"
+
+
 def main() -> int:
-    fails, infos = [], []
-    rp = ROOT / "REPORT.md"
-    if not rp.exists():
+    report = ROOT / "REPORT.md"
+    if not report.is_file():
         print("FAIL  không có REPORT.md")
         return 1
-    text = rp.read_text(encoding="utf-8")
-    if text.lstrip().startswith("# <"):
-        fails.append("đặt tên nhóm / tên bạn ở dòng tiêu đề đầu REPORT")
-    sec = sections(text)
-    found = {}
-    for name in SECTIONS:
-        key = next((h for h in sec if name.lower() in h.lower()), None)
-        found[name] = sec.get(key, "") if key else None
-        if key is None:
+    text = report.read_text(encoding="utf-8")
+    fails, infos = [], []
+    if not text.startswith("# ") or text.lstrip().startswith("# <"):
+        fails.append("điền tên nhóm hoặc tên bạn ở tiêu đề REPORT")
+    headings = sections(text)
+    found = {name: next((value for head, value in headings.items() if name.casefold() in head.casefold()), None)
+             for name in SECTIONS}
+    for name, body in found.items():
+        if body is None:
             fails.append(f"REPORT thiếu mục “{name}”")
-        elif name != "Thí nghiệm" and len(found[name].split()) < 12:
-            fails.append(f"mục “{name}” gần như trống ({len(found[name].split())} từ)")
+        elif not body:
+            fails.append(f"mục “{name}” còn trống")
 
-    runs = table_runs(found.get("Thí nghiệm") or "")
-    if len(runs) < 4:
-        fails.append(f"bảng thí nghiệm có {len(runs)} run; cần baseline + ≥ 3 kỹ thuật")
     rdir = ROOT / "runs"
-    missing = [r for r in runs if not (rdir / r).is_dir() or not any((rdir / r).iterdir())]
-    if runs and missing:
-        fails.append("run trong bảng không có log trong runs/: " + ", ".join(missing[:6]))
-    no_eval = [r for r in runs if r not in missing and not (rdir / r / "eval_val.json").exists()]
-    if no_eval:
-        infos.append("run chưa có eval_val.json (tools/evaluate.py, hoặc tự ghi nếu dùng model khác): " + ", ".join(no_eval[:6]))
-
+    runs = table_runs(found["Thí nghiệm"] or "")
+    if len(runs) != len(set(runs)):
+        fails.append("bảng thí nghiệm lặp tên run")
     seeds = {}
-    for r in runs:
-        m = re.match(r"(.+)_s(\d+)$", r)
-        if m:
-            seeds.setdefault(m.group(1), set()).add(m.group(2))
-    paired = [k for k, v in seeds.items() if len(v) >= 2]
-    cmp_files = list(rdir.glob("compare_*.json")) if rdir.exists() else []
-    if len(paired) < 2 and not cmp_files:
-        fails.append("chưa có so sánh ≥ 2 seed cho baseline và kỹ thuật chốt (đặt tên run *_s0, *_s1; chạy tools/compare.py)")
-    so_sanh = found.get("So sánh") or ""
-    if not re.search(r"\d", so_sanh):
-        fails.append("mục “So sánh công bằng” chưa có con số nào")
+    valid_runs = []
+    for name in dict.fromkeys(runs):
+        match = RUN_NAME.fullmatch(name)
+        if not match:
+            fails.append(f"{name}: đặt tên run dạng cấu hình_s<seed>, ví dụ base_s0")
+            continue
+        config, seed = match[1], int(match[2])
+        run = rdir / name
+        if not has_training_log(run):
+            fails.append(f"{name}: thiếu results.csv có số liệu hoặc training.log")
+        if not has_scores(run / "eval_val.json"):
+            fails.append(f"{name}: eval_val.json phải có số đo day và night")
+        metadata = load_json(run / "run.json")
+        args = metadata.get("args")
+        if isinstance(args, dict) and "seed" in args and args["seed"] != seed:
+            fails.append(f"{name}: seed trong run.json không khớp tên run")
+        seeds.setdefault(config, set()).add(seed)
+        valid_runs.append((config, run))
 
-    log = rdir / "TEST_LOG.txt"
-    n_test = sum(1 for _ in open(log)) if log.exists() else 0
-    test_txt = found.get("Test") or ""
+    comparison = found["So sánh"] or ""
+    baseline = re.search(rf"(?im)^\s*Baseline:\s*({CONFIG})\s*$", comparison)
+    winner = re.search(rf"(?im)^\s*Cấu hình chốt:\s*({CONFIG})\s*$", comparison)
+    if not baseline or not winner or baseline[1] == winner[1] or baseline[1] not in seeds or winner[1] not in seeds:
+        fails.append("mục So sánh cần hai dòng «Baseline: base» và «Cấu hình chốt: mix» theo tên cấu hình trong bảng")
+    else:
+        if len(set(seeds) - {baseline[1]}) < 3:
+            fails.append("cần ít nhất 3 cấu hình kỹ thuật khác nhau ngoài baseline")
+        paired = seeds[baseline[1]] & seeds[winner[1]]
+        if len(paired) < 2:
+            fails.append(f"baseline và cấu hình chốt chỉ có {len(paired)} seed ghép cặp; cần ít nhất 2")
+
+    test_log = rdir / "TEST_LOG.txt"
+    log = [line.strip() for line in test_log.read_text(encoding="utf-8").splitlines()
+           if line.strip()] if test_log.is_file() else []
+    n_test = len(log)
     if n_test == 0:
-        infos.append("chưa chạy test (tools/evaluate.py ... --split test --final) — làm một lần, cuối cùng")
-    elif not re.search(rf"\b{n_test}\b", test_txt):
-        fails.append(f"runs/TEST_LOG.txt ghi {n_test} lần chạy test; mục “Test” chưa nói con số này")
+        fails.append("thiếu runs/TEST_LOG.txt ghi lượt đánh giá test")
+    elif not re.search(rf"(?<![\d.,]){n_test}\s+lần\b", found["Test"] or "", flags=re.I):
+        fails.append(f"mục Test cần ghi số lượt theo log, ví dụ «{n_test} lần»")
+    elif n_test > 1:
+        infos.append("test chạy nhiều lần; ghi lý do và mọi thay đổi để Coach đối chiếu rubric")
+    if winner:
+        final_runs = [run for config, run in valid_runs if config == winner[1] and has_scores(run / "eval_test.json")]
+        if not final_runs:
+            fails.append("thiếu eval_test.json có số đo day và night của cấu hình chốt")
+        elif log:
+            errors = [check_test_evidence(run, log) for run in final_runs]
+            if None not in errors:
+                fails.extend(errors)
 
-    if not any(p.suffix in {".png", ".jpg", ".svg"} for p in (ROOT / "docs").rglob("*")) if (ROOT / "docs").exists() else True:
-        if "![" not in text:
-            infos.append("REPORT chưa có hình nào (đường cong, ảnh lỗi ban đêm, threshold.png)")
-    if "optimizer" not in text.lower() and "lr" not in (found.get("Baseline") or "").lower():
-        infos.append("mục Baseline chưa ghi LR thật sự (dòng `optimizer:` trong log)")
-    big = [p for p in ROOT.rglob("*.pt") if ".venv" not in p.parts]
-    if big:
-        infos.append(f"có {len(big)} file .pt trong repo: đừng commit (đã có trong .gitignore)")
+    if "![" not in text:
+        infos.append("thêm hình đường cong và ảnh lỗi vào REPORT")
+    if "optimizer" not in text.lower() and "lr" not in (found["Baseline"] or "").lower():
+        infos.append("ghi optimizer và LR thật sự trong mục Baseline")
 
-    for f in fails:
-        print("FAIL ", f)
-    for i in infos:
-        print("INFO ", i)
+    for error in fails:
+        print("FAIL ", error)
+    for note in infos:
+        print("INFO ", note)
     if fails:
         print(f"\nCHƯA ĐỦ: {len(fails)} mục cần sửa.")
         return 1
-    print("\nĐỦ ĐỂ NỘP. Đọc lại RUBRIC.md trước khi nộp.")
+    print("\nHỒ SƠ QUA KIỂM TRA CẤU TRÚC. Đọc lại RUBRIC.md và nộp theo SUBMISSION.md.")
     return 0
 
 

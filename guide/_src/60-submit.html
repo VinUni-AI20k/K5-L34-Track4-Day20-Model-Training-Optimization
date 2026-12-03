@@ -36,19 +36,20 @@
 <section class="board" id="checklist" data-sec="s8" data-group="5 · Nộp" data-title="Checklist nộp bài" style="--c:var(--s8);--ct:var(--s8t)">
   <style>#checklist .wrap{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}</style>
   <div class="head"><div><div class="kick"><b>20</b>Nộp</div><h2>Trước khi nộp</h2>
-    <p class="lede">Đánh dấu được lưu trong trình duyệt. <code>verify.py</code> kiểm phần máy kiểm được; phần còn lại là của bạn.</p></div>
+    <p class="lede">Dấu kiểm được lưu trong trình duyệt. Chạy <code>verify.py</code> rồi xem <a href="../SUBMISSION.md">hướng dẫn gửi link fork Public</a>. Ảnh lỗi được phép chia sẻ đặt trong <code>figures/</code>.</p></div>
     <div class="grow"></div><div class="stat" style="text-align:right"><b id="ckN">0/0</b><span>đã xong</span></div></div>
   <div class="wrap"><div id="ckList"></div>
 <pre class="term">$ python verify.py
-<span class="r">FAIL</span>  bảng thí nghiệm có 3 run; cần baseline + ≥ 3 kỹ thuật
-<span class="r">FAIL</span>  runs/TEST_LOG.txt ghi 2 lần chạy test; mục “Test” chưa nói con số này
-<span class="y">INFO</span>  REPORT chưa có hình nào (đường cong, ảnh lỗi ban đêm, threshold.png)
+<span class="r">FAIL</span>  cần ít nhất 3 cấu hình kỹ thuật khác nhau ngoài baseline
+<span class="r">FAIL</span>  mục Test cần ghi số lượt theo log, ví dụ «2 lần»
+<span class="y">INFO</span>  thêm hình đường cong và ảnh lỗi vào REPORT
 
 CHƯA ĐỦ: 2 mục cần sửa.
 
 <span class="d"># sửa xong:</span>
 $ python verify.py
-<span class="g">ĐỦ ĐỂ NỘP.</span> Đọc lại RUBRIC.md trước khi nộp.</pre></div>
+<span class="g">HỒ SƠ QUA KIỂM TRA CẤU TRÚC.</span>
+Đọc lại RUBRIC.md và nộp theo SUBMISSION.md.</pre></div>
 </section>
 
 <!-- ======================= SỬA LỖI ======================= -->
@@ -68,10 +69,12 @@ $ python verify.py
 <span class="d"># INT8 cần ảnh hiệu chuẩn: dùng ảnh val ngày + đêm, không dùng test</span>
 $ yolo export model=runs/mix_s0/weights/best.pt format=openvino int8=True \
       data=data/construction-ppe/data_night.yaml
-<span class="d"># đo lại trên val đêm, cùng ngưỡng đã chọn</span>
+<span class="d"># thay 0.27 bằng ngưỡng đã chọn trên val đêm</span>
+$ python tools/evaluate.py runs/mix_s0 --data data/construction-ppe/data.yaml \
+      --tag fp32 --threshold 0.27
 $ python tools/evaluate.py runs/mix_s0/weights/best_openvino_model \
-      --data data/construction-ppe/data.yaml --tag int8
-<span class="d"># → runs/mix_s0/eval_val_int8.json, cạnh eval_val.json (fp32) để so</span></pre>
+      --data data/construction-ppe/data.yaml --tag int8 --threshold 0.27
+<span class="d"># so eval_val_fp32.json với eval_val_int8.json</span></pre>
     <div class="col">
       <div class="card"><h4>Đo latency cho đúng</h4><ul class="t small"><li>bỏ 10–20 lần chạy đầu (warm-up)</li><li>batch 1, kích thước ảnh như lúc chạy thật</li><li>đo cả tiền xử lý + hậu xử lý, không chỉ forward</li><li>ghi máy, backend, phiên bản</li></ul></div>
       <div class="callout warn"><b class="k">Câu hỏi để trả lời trong REPORT</b>INT8 làm mAP ngày tụt bao nhiêu, recall đêm tụt bao nhiêu? Ảnh đêm có dải giá trị pixel hẹp; lượng tử hoá có thể ảnh hưởng chúng khác ảnh ngày.</div>
