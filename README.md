@@ -84,7 +84,7 @@ dùng, và val/test của điều kiện đó lấy từ đâu.
 
 ## Đường đi: năm bước
 
-Các lệnh dưới đây dùng `construction-ppe`. Nếu dùng dữ liệu N18, xem [cách đổi đường dẫn](#dùng-dữ-liệu-n18).
+Các lệnh dưới đây dùng `construction-ppe`. Nếu dùng dữ liệu phát hiện vật thể YOLO từ N18, xem [cách đổi đường dẫn](#dùng-dữ-liệu-n18).
 
 ```bash
 python -m pip install -r requirements.txt             # Python 3.10–3.13, trong môi trường ảo
@@ -131,6 +131,8 @@ Xem ảnh dự đoán và nhãn của **val đêm** trong `runs/_val/base_s0_val
 Hai lệnh so sánh lưu thành hai tệp `compare_*.json`. Lệnh test đọc ngưỡng từ `threshold.json` để tính precision và recall. mAP vẫn dùng toàn bộ thứ hạng dự đoán.
 
 ### Dùng dữ liệu N18
+
+Ví dụ này chỉ dành cho **dữ liệu phát hiện vật thể định dạng YOLO có nhãn bounding box**. Nếu bài N18 của bạn là phân loại ảnh, xem mục [Dùng model và dữ liệu của riêng bạn](#dùng-model-và-dữ-liệu-của-riêng-bạn) để làm theo framework bạn chọn.
 
 Thay hai lệnh chuẩn bị dữ liệu và tạo ảnh đêm ở bước 1 bằng lệnh dưới đây. Đổi `path/to/n18/data.yaml` thành đường dẫn YAML của bạn và kiểm tra đã có tập test độc lập trước khi chọn kỹ thuật.
 
