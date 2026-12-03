@@ -52,7 +52,16 @@ $ python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=32
   <div class="head"><div><div class="kick"><b>05</b>Bước 1</div><h2>Dữ liệu nào (của bạn hay mặc định), và chia theo gì</h2>
     <p class="lede">Hai frame liền nhau của một video gần như là một ảnh. Nếu một cái ở train và cái kia ở val, val đo trí nhớ.</p></div></div>
   <div class="body c12">
-    <div class="col"><div class="src" id="dataPick"></div><pre class="term" id="dataCmd"></pre></div>
+    <div class="col">
+      <div class="src" id="dataPick"></div>
+      <div id="classYaml" hidden>
+        <p class="small" style="margin:0 0 .35em"><a id="classYamlDownload" download="data.yaml">Tải data.yaml</a> và lưu vào <code>data/mine/</code>. Đặt ảnh theo tên lớp trong từng tập, ví dụ <code>data/mine/train/cup/</code>.</p>
+        <pre class="code"><code id="classYamlText">train: train
+val: val
+test: test</code></pre>
+      </div>
+      <pre class="term" id="dataCmd"></pre>
+    </div>
     <div class="col">
       <div class="card"><span class="lbl">Thử regex nhóm: <code>--group</code></span>
         <p class="small" style="margin:0 0 .5em">Mọi ảnh có cùng <code>group(1)</code> sẽ vào cùng một split. Sửa regex hoặc tên file và xem nhóm thay đổi.</p>

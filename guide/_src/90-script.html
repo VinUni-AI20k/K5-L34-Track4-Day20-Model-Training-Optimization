@@ -79,7 +79,10 @@ $("#theme").onclick=toggleTheme;
 $$("pre.term,pre.code").forEach(p=>{if(p.classList.contains("nocopy"))return;
   if(p.classList.contains("code"))p.style.position="relative";
   const b=h(`<button class="copy" type="button">copy</button>`);
-  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>/^\$ |^      /.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim()||p.innerText.replace(/^copy\n?/,"").trim();
+  b.onclick=()=>{
+    const rendered=p.innerText,label=b.textContent;
+    const body=rendered.startsWith(label)?rendered.slice(label.length):rendered;
+    const txt=body.split("\n").filter(l=>/^\$ |^      /.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim()||body.trim();
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)}).catch(()=>{b.textContent="chọn tay"})};
   p.prepend(b)});
 function setTerm(node,text){const btn=$(".copy",node);node.innerHTML=text;if(btn)node.prepend(btn)}
@@ -175,16 +178,19 @@ $ python tools/make_night.py --data data/n18/data.yaml --preview
 $ python tools/make_night.py --data data/construction-ppe/data.yaml --preview`},
  {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo
 $ python tools/make_night.py --data data/myvideo/data.yaml --preview`},
- {k:"own",t:"Dataset khác của bạn",s:"bất kỳ bài toán: chia sạch, rồi làm bản 'đêm'",e:"📦",cmd:`<span class="d"># YOLO (images/ + labels/): như trên với --source path/to/folder</span>
-<span class="d"># classification (split/class/img.jpg): tự viết data.yaml 4 dòng</span>
-$ printf "path: $PWD/data/mine\ntrain: train\nval: val\ntest: test\n" &gt; data/mine/data.yaml
-$ python tools/make_night.py --data data/mine/data.yaml --preview`},
+ {k:"own",t:"Dữ liệu phân loại của bạn",s:"ảnh chia theo tập và thư mục lớp",e:"📦",cmd:`$ python tools/make_night.py --data data/mine/data.yaml --preview`},
  {k:"real",t:"Có ảnh đêm thật",s:"dù chỉ 20 ảnh: dùng làm val/test đêm",e:"🌙",cmd:`<span class="d"># đặt ảnh + nhãn đêm thật vào data/&lt;tên&gt;/night/images/{val,test}</span>
 <span class="d"># và .../night/labels/{val,test}, rồi viết data_night.yaml giống bản make_night.py sinh ra</span>
 $ python tools/evaluate.py runs/base_s0 --data data/&lt;tên&gt;/data.yaml`},
 ];
 (function(){const P=$("#dataPick");let k=store.get("dsrc","ppe");
-  function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));setTerm($("#dataCmd"),DSRC.find(d=>d.k===k).cmd)}
+  const classYaml=$("#classYaml");
+  $("#classYamlDownload").href="data:text/yaml;charset=utf-8,"+encodeURIComponent($("#classYamlText").textContent+"\n");
+  function render(){
+    $$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+    classYaml.hidden=k!=="own";
+    setTerm($("#dataCmd"),DSRC.find(d=>d.k===k).cmd);
+  }
   DSRC.forEach(d=>{const b=h(`<button type="button" data-k="${d.k}"><b>${d.t}</b><span>${d.s}</span><em>${d.e}</em></button>`);b.onclick=()=>{k=d.k;store.set("dsrc",k);render()};P.appendChild(b)});render();
   const rx=$("#rxIn"),fs=$("#rxFiles"),out=$("#rxOut");
   const COLS=["var(--s4)","var(--s2)","var(--s5)","var(--s3)","var(--s6)","var(--s1)"];
