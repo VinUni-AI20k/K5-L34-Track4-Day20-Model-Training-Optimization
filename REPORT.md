@@ -20,9 +20,9 @@
 
 ## 4. Thí nghiệm
 
-> Bảng: mỗi dòng một run. Mỗi kỹ thuật đổi **một** thứ so với baseline. Ghi cả kỹ thuật thất bại.
+> Bảng: mỗi dòng một run. Ghi tên hai metric bạn dùng. Mỗi kỹ thuật đổi **một** yếu tố so với baseline. Ghi cả kỹ thuật thất bại.
 
-| Run | Thay đổi so với baseline | Giả thuyết kiểm | val mAP50-95 | val recall | Phút | Kết luận |
+| Run | Thay đổi so với baseline | Giả thuyết kiểm | Metric chính trên val | Metric phụ trên val | Phút | Kết luận |
 |---|---|---|---:|---:|---:|---|
 | base_s0 | — | — | | | | |
 | | | | | | | |
@@ -30,17 +30,22 @@
 ## 5. So sánh công bằng
 
 > Kỹ thuật (hoặc tổ hợp) tốt nhất vs baseline, ≥ 2 seed ghép cặp: dán output `compare.py` (metric chính, và một
-> metric thứ hai như recall để chắc không đổi cái này lấy cái kia). Khoảng [min, max] hoặc CI có cắt 0 không? Bạn
+> metric thứ hai như recall để chắc không đổi cái này lấy cái kia). Dùng khoảng min–max với 2–4 cặp hoặc CI bootstrap nếu có ít nhất 5 cặp. Khoảng có cắt 0 không? Bạn
 > tin kết quả đến đâu?
+
+Baseline: base
+Cấu hình chốt: <tên cấu hình>
+
+> Thay tên theo bảng. Ví dụ `wsd` cho `wsd_s0` và `wsd_s1`.
 
 ## 6. Ngưỡng
 
 > Quy tắc chọn (F1, hay recall ≥ mục tiêu, vì sao), ngưỡng chọn trên val và precision / recall ở ngưỡng đó, so với
-> mặc định 0.25 của thư viện (dán `threshold.png`). Người dùng ở mục 1 nên dùng ngưỡng nào?
+> mặc định 0.25 của thư viện (dán `threshold.png`). Người dùng ở mục 1 nên dùng ngưỡng nào? Nếu bài không có ngưỡng riêng, ghi cách ra quyết định (ví dụ argmax) và lý do.
 
 ## 7. Test (một lần)
 
-> Model đã chốt + ngưỡng đã chốt → số trên test. Số lần đã chạy test (`runs/TEST_LOG.txt`). Test khác val nhiều
+> Model đã chốt + ngưỡng đã chốt → số trên test. Số lượt theo `runs/TEST_LOG.txt` (ví dụ `1 lần`). Test khác val nhiều
 > không, vì sao?
 
 ## 8. Hạn chế và bước tiếp

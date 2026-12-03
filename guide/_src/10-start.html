@@ -84,7 +84,7 @@
     #setup .out{display:grid;grid-template-columns:1.2fr 1fr;gap:calc(var(--u)*1.4);flex:1;min-height:0}
   </style>
   <div class="head"><div><div class="kick"><b>02</b>Bắt đầu</div><h2>Chọn máy. Lệnh cài và cái bẫy của từng máy.</h2>
-    <p class="lede">Lab cần GPU cho phần train chính; CPU chỉ đủ để chạy thử. Bản ghim: <code>ultralytics==8.4.226</code>.</p></div></div>
+    <p class="lede">Fork repo đề, đặt tên theo <a href="../SUBMISSION.md">hướng dẫn nộp</a> và xác nhận fork <b>Public</b>. Clone URL của fork. Dùng GPU cho các lượt train chính.</p></div></div>
   <div class="body" style="grid-template-rows:auto 1fr">
     <div class="dev" id="devPick"></div>
     <div class="out"><pre class="term" id="devCmd"></pre><div class="col" id="devNote"></div></div>
@@ -113,8 +113,8 @@
         <ul class="t small" style="margin:0"><li>train / val / test chia sạch, không rò rỉ (ảnh cùng nguồn ở cùng split)</li>
         <li>mỗi run một thư mục <code>runs/&lt;tên&gt;_s&lt;seed&gt;/</code> có log train</li>
         <li><code>eval_val.json</code> với metric của bạn:</li></ul>
-<pre class="code" style="margin-top:.4em">{"acc": 0.91}</pre>
-        <p class="small" style="margin:.4em 0 0">→ <code>compare.py --metric acc</code> và <code>verify.py</code> chạy được ngay.</p></div>
+<pre class="code" style="margin-top:.4em">{"acc": 0.91, "macro_f1": 0.88}</pre>
+        <p class="small" style="margin:.4em 0 0">→ <code>compare.py --metric acc</code> dùng các chỉ số trong JSON để so sánh trên val.</p></div>
     </div>
     <div class="col"><div class="card" id="byoTools"></div><pre class="term" id="byoCmd"></pre></div>
   </div>

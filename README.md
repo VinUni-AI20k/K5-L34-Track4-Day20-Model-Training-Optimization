@@ -1,6 +1,6 @@
 # Lab N20 · Train tốt hơn, chứng minh trung thực
 
-**Đề bài, cả lab chỉ có một câu:** lấy một detector nhỏ và **một** bộ dữ liệu, dùng **ít nhất 3 kỹ thuật training**
+**Đề bài, cả lab chỉ có một câu:** lấy một model nhỏ và **một** bộ dữ liệu, dùng **ít nhất 3 kỹ thuật training**
 để nó tốt hơn trên val, và **chứng minh** điều đó bằng một phép so sánh công bằng.
 
 **Model và dataset là tuỳ chọn: dùng của riêng bạn.** Bài toán (detection, classification, segmentation, pose…),
@@ -15,7 +15,19 @@ việc bạn chẩn đoán đúng, thay đổi có lý do, và đo trung thực,
 >
 > [![Trang đầu của hướng dẫn](assets/guide-cover.jpg)](guide/index.html)
 
+## Bước 0. Tạo fork và chuẩn bị máy
+
+1. Đăng nhập GitHub, mở [repo đề](https://github.com/VinUni-AI20k/K5-L34-Track4-Day20-Model-Training-Optimization) và bấm **Fork**.
+2. Đặt tên theo [mẫu cá nhân hoặc nhóm](SUBMISSION.md#tên-repo-và-kênh-nộp), chọn **Create fork**, rồi kiểm tra fork hiện **Public**.
+3. Trên fork, chọn **Code → HTTPS** và clone URL đó. Chạy `git clone <URL-HTTPS-của-fork>` rồi mở terminal ở thư mục vừa clone. Nếu dùng Colab, tải notebook của fork lên Colab và dán URL HTTPS của fork vào ô đầu.
+4. Trên máy local, tạo và kích hoạt môi trường ảo.
+   - Windows PowerShell dùng `py -m venv .venv`, rồi `.\.venv\Scripts\Activate.ps1`. Nếu PowerShell chặn lệnh kích hoạt, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh dưới.
+   - macOS/Linux dùng `python3 -m venv .venv`, rồi `source .venv/bin/activate`.
+   - Chạy `python -m pip install -r requirements.txt`. Nếu dùng GPU NVIDIA, kiểm tra `python -c "import torch; print(torch.cuda.is_available())"`. Nếu trả về `False`, xem [hướng dẫn cài PyTorch CUDA](https://pytorch.org/get-started/locally/).
+
 ## Cần có khi nộp
+
+[Xem cách đặt tên, kiểm hồ sơ và gửi URL fork Public](SUBMISSION.md).
 
 | # | Cần có | Ý nghĩa |
 |---|---|---|
@@ -47,49 +59,73 @@ Không dùng Ultralytics thì `train.py` / `evaluate.py` không áp dụng, như
 | `prepare_data.py` | chạy được trên mọi thư mục `images/` + `labels/` (nhãn YOLO); classification: tự chia theo thư mục lớp |
 | `compare.py` | chỉ cần mỗi run có `runs/<tên>_s<seed>/eval_val.json` theo dạng tối thiểu bên dưới |
 | `calibrate.py` | cần thêm đường precision / recall theo ngưỡng trong `eval_val.json` (khoá `curves`); không có thì tự vẽ |
-| `verify.py` | chỉ kiểm REPORT, bảng thí nghiệm, và mỗi run trong bảng có thư mục `runs/<tên>/` không rỗng |
+| `verify.py` | kiểm REPORT, log từng run, seed ghép cặp và bằng chứng test theo [hướng dẫn nộp](SUBMISSION.md) |
 
-`eval_val.json` tối thiểu: một khoá cho mỗi metric, ở mức trên cùng (tên tuỳ bạn; `compare.py --metric acc`):
+Trong `eval_val.json`, lưu từng metric ở cấp ngoài cùng. Ví dụ dùng `compare.py --metric acc` với:
 
 ```json
-{"acc": 0.91}
+{"acc": 0.91, "macro_f1": 0.88}
 ```
 
 Detector của Ultralytics thì `evaluate.py` ghi sẵn `{"map50_95": …, "map50": …, "precision": …, "recall": …, "curves": {…}}`,
-và `compare.py` mặc định dùng `map50_95`.
+và `compare.py` mặc định dùng `map50_95`. Với bài phân loại N18, giữ ảnh theo thư mục lớp
+(`train/<lớp>/`, `val/<lớp>/`, `test/<lớp>/`) và dùng quy trình train/đo của framework bạn chọn. Xem định dạng
+log và JSON ở [hướng dẫn nộp](SUBMISSION.md#hồ-sơ-trên-fork).
+
+### Dùng dữ liệu N18 định dạng YOLO
+
+Ví dụ này dành cho dữ liệu phát hiện vật thể có nhãn YOLO. Thay đường dẫn mẫu bằng đường dẫn đến YAML N18.
+Dùng `--keep-splits` khi N18 đã có đủ train, val và test.
+
+```bash
+python tools/prepare_data.py --source "path/to/n18/data.yaml" --name n18 --keep-splits
+```
+
+Từ đây, thay `data/construction-ppe/data.yaml` bằng `data/n18/data.yaml` trong mọi lệnh train và đánh giá bên dưới.
+Nếu chưa có đủ ba tập, bỏ `--keep-splits` để chia lại. Với khung hình cùng video, thêm
+`--group "^(.+?)_f\d+$"` nếu tên có dạng `clip01_f003`. Điều chỉnh biểu thức theo tên ảnh thực tế.
 
 ## Đường đi: năm bước
 
 ```bash
-pip install -r requirements.txt                       # Python 3.10-3.13; Colab: chạy trong một ô với dấu !
-
 # 0 · chạy thử 1 phút, chỉ để biết máy chạy được
 python tools/prepare_data.py --source coco8
 python tools/train.py --name smoke data=data/coco8/data.yaml epochs=3 imgsz=320
 
 # 1 · baseline: chia dữ liệu sạch, train, đo trên val (ví dụ với dataset mặc định; thay bằng của bạn)
-python tools/prepare_data.py --source construction-ppe          # hoặc: --source path/to/n18/data.yaml --keep-splits
+python tools/prepare_data.py --source construction-ppe
 python tools/train.py --name base_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
-python tools/evaluate.py runs/base_s0 --data data/construction-ppe/data.yaml
+python tools/evaluate.py runs/base_s0 --data data/construction-ppe/data.yaml --preview
 
 # 2 · chẩn đoán
 python tools/plots.py runs/base_s0
+# Xem ảnh dự đoán và ảnh nhãn trong runs/_val/base_s0_val/.
 
-# 3 · cải tiến: mỗi lần một thay đổi, cùng seed để ghép cặp (ví dụ lịch WSD)
+# 3 · thử ba kỹ thuật, mỗi lần đổi một yếu tố ở cùng seed
 python tools/train.py --name wsd_s0 --schedule wsd --decay 0.2 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
 python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml
+python tools/train.py --name hsv_s0 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002 hsv_v=0.6
+python tools/evaluate.py runs/hsv_s0 --data data/construction-ppe/data.yaml
+python tools/train.py --name lpft_s0 --lpft 10 --freeze-layers 10 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=0 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/lpft_s0 --data data/construction-ppe/data.yaml
 
 # 4 · chứng minh: seed thứ hai cho cả hai bên, so sánh ghép cặp, ngưỡng trên val, test một lần
-python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*"            # mặc định --metric map50_95
+# Ví dụ chọn WSD từ val. Nếu chọn kỹ thuật khác, dùng cấu hình đã chạy ở bước 3 và chỉ đổi seed.
+python tools/train.py --name base_s1 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=1 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/base_s1 --data data/construction-ppe/data.yaml
+python tools/train.py --name wsd_s1 --schedule wsd --decay 0.2 data=data/construction-ppe/data.yaml epochs=30 imgsz=640 seed=1 optimizer=AdamW lr0=0.002
+python tools/evaluate.py runs/wsd_s1 --data data/construction-ppe/data.yaml
+python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric map50_95
 python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric recall
 python tools/plots.py runs/base_s0 runs/base_s1 runs/wsd_s0 runs/wsd_s1 --bars
 python tools/calibrate.py runs/wsd_s0                                   # F1; hoặc --rule recall --target 0.6
-python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test --final
+python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test --final --reuse
+# Điền REPORT.md trước khi chạy lệnh kiểm.
 python verify.py
 ```
 
 Bản Colab: [`notebooks/n20_colab.ipynb`](notebooks/n20_colab.ipynb): cùng các lệnh trên, có ô lưu `runs/` vào Google
-Drive để phiên bị ngắt thì không mất.
+Drive và ô xuất ZIP. Khi giải nén, báo cáo đã điền trên máy được giữ nguyên.
 
 ## Menu kỹ thuật
 
@@ -124,7 +160,7 @@ chỉ để chạy thử; đo trên dữ liệu N18 của bạn hoặc `construc
 thuật. Đặt `optimizer=` và `lr0=` cho mọi run, và ghi LR thật vào REPORT.
 
 **3. Một run thắng chưa phải bằng chứng.** Đổi seed là số đổi. So sánh **ghép cặp** (cùng seed cho baseline và kỹ
-thuật), báo cáo hiệu từng cặp và khoảng của chúng. Với 2 seed thì p nhỏ nhất có thể là 0.5 và `compare.py` chỉ in
+thuật), báo cáo hiệu từng cặp và khoảng min–max của 2–4 cặp hoặc CI bootstrap nếu có ít nhất 5 cặp. Với 2 seed thì p nhỏ nhất có thể là 0.5 và `compare.py` chỉ in
 [min, max] của hai hiệu: bạn thấy được *hướng* và *độ dao động*, chưa "chứng minh" được gì. Viết đúng như vậy là đủ
 điểm. Khoảng cắt 0 nghĩa là "chưa đủ bằng chứng", **không** phải "bằng nhau".
 
@@ -185,7 +221,8 @@ Một epoch trên 600 ảnh, `yolo26n`: khoảng **0.4 phút ở `imgsz=416` và
 ## Vài luật nhỏ
 
 - **Không chọn gì trên test.** Epoch, ngưỡng, kỹ thuật, seed: chọn trên val. `evaluate.py --split test` cần thêm
-  `--final` và ghi lại mỗi lần chạy vào `runs/TEST_LOG.txt`; chạy nhiều lần thì báo đúng số lần.
+  `--final`. Script đọc ngưỡng từ `threshold.json` và ghi từng lượt bắt đầu đo vào `runs/TEST_LOG.txt`.
+  Nếu chạy lại ô với `--reuse` và đầu vào khớp, script dùng kết quả đã lưu. Trong REPORT, ghi số lượt theo log.
 - **License.** Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho lab thì được; đưa vào sản phẩm đóng thì phải
   xem license. Ghi license dữ liệu trong REPORT.
 - **Không nộp `.pt`, không nộp dataset.** `.gitignore` đã chặn sẵn `data/`, `*.pt`, `runs/**/weights/`.
@@ -193,10 +230,11 @@ Một epoch trên 600 ảnh, `yolo26n`: khoảng **0.4 phút ở `imgsz=416` và
 ## Cấu trúc
 
 ```
-README.md  REPORT.md  RUBRIC.md  verify.py  requirements.txt
+README.md  REPORT.md  RUBRIC.md  SUBMISSION.md  verify.py  requirements.txt
 guide/index.html          hướng dẫn tương tác (mở bằng trình duyệt)
 notebooks/n20_colab.ipynb bản Colab
 tools/                    đồ nghề tuỳ chọn (mỗi file có --help)
 assets/                   hình cho README
-data/  runs/              sinh ra khi chạy (không commit)
+data/                     tập dữ liệu cục bộ
+runs/                     giữ báo cáo và log cần nộp theo SUBMISSION.md
 ```

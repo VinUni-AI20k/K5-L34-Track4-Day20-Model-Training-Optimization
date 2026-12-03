@@ -36,19 +36,19 @@
 <section class="board" id="checklist" data-sec="s8" data-group="5 · Nộp" data-title="Checklist nộp bài" style="--c:var(--s8);--ct:var(--s8t)">
   <style>#checklist .wrap{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}</style>
   <div class="head"><div><div class="kick"><b>19</b>Nộp</div><h2>Trước khi nộp</h2>
-    <p class="lede">Đánh dấu được lưu trong trình duyệt. <code>verify.py</code> kiểm phần máy kiểm được; phần còn lại là của bạn.</p></div>
+    <p class="lede">Chạy <code>python verify.py</code>, kiểm các tệp đã stage, rồi gửi URL trang chính của fork Public. Xem <a href="../SUBMISSION.md">hướng dẫn nộp</a>.</p></div>
     <div class="grow"></div><div class="stat" style="text-align:right"><b id="ckN">0/0</b><span>đã xong</span></div></div>
   <div class="wrap"><div id="ckList"></div>
 <pre class="term">$ python verify.py
-<span class="r">FAIL</span>  bảng thí nghiệm có 3 run; cần baseline + ≥ 3 kỹ thuật
-<span class="r">FAIL</span>  runs/TEST_LOG.txt ghi 2 lần chạy test; mục “Test” chưa nói con số này
-<span class="y">INFO</span>  REPORT chưa có hình nào (đường cong, ảnh lỗi, threshold.png)
+<span class="r">FAIL</span>  cần ít nhất 3 cấu hình kỹ thuật khác nhau ngoài baseline
+<span class="r">FAIL</span>  mục Test cần ghi số lượt theo log, ví dụ «2 lần»
+<span class="y">INFO</span>  thêm hình đường cong và ảnh lỗi vào REPORT
 
 CHƯA ĐỦ: 2 mục cần sửa.
 
 <span class="d"># sửa xong:</span>
 $ python verify.py
-<span class="g">ĐỦ ĐỂ NỘP.</span> Đọc lại RUBRIC.md trước khi nộp.</pre></div>
+<span class="g">HỒ SƠ QUA KIỂM TRA CẤU TRÚC.</span> Đọc lại RUBRIC.md và nộp theo SUBMISSION.md.</pre></div>
 </section>
 
 <!-- ======================= SỬA LỖI ======================= -->

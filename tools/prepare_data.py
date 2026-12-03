@@ -20,6 +20,7 @@ import re
 import shutil
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from common import LAB, images_in, label_for, load_yaml, save_yaml, split_dir
 
@@ -29,7 +30,9 @@ def gather_from_yaml(src: Path) -> tuple[dict[str, list[Path]], dict]:
     out = {}
     for s in ("train", "val", "test"):
         p = split_dir(src, s)
-        if p and p.exists():
+        if p is not None:
+            if not p.is_dir():
+                raise ValueError(f"không thấy thư mục ảnh {s}: {p}")
             out[s] = images_in(p)
     return out, d.get("names")
 
@@ -56,13 +59,13 @@ def copy_image(src: Path, dst: Path, max_side: int) -> None:
         shutil.copy2(src, dst)
         return
     from PIL import Image, ImageOps
-    im = Image.open(src)
-    if max(im.size) <= max_side:
-        shutil.copy2(src, dst)
-        return
-    im = ImageOps.exif_transpose(im) if im.getexif().get(0x0112, 1) != 1 else im
-    im.thumbnail((max_side, max_side))
-    im.convert("RGB").save(dst, quality=92)
+    with Image.open(src) as original:
+        if max(original.size) <= max_side:
+            shutil.copy2(src, dst)
+            return
+        image = ImageOps.exif_transpose(original)
+        image.thumbnail((max_side, max_side))
+        image.convert("RGB").save(dst, quality=92)
 
 
 def main():
@@ -77,7 +80,24 @@ def main():
     a = ap.parse_args()
 
     src = a.source
-    name = a.name or Path(src).stem.replace("data", "").strip("_-") or "mydata"
+    name = a.name or ("mydata" if Path(src).stem == "data" else Path(src).stem) or "mydata"
+    if not re.fullmatch(r"[\w-]+", name):
+        ap.error("--name chỉ dùng chữ, số, dấu gạch ngang hoặc gạch dưới")
+    if any(value < 0 for value in a.split) or sum(a.split) <= 0:
+        ap.error("--split cần tỷ lệ không âm và tổng lớn hơn 0")
+    pattern = None
+    if a.group:
+        try:
+            pattern = re.compile(a.group, re.IGNORECASE)
+        except re.error as exc:
+            ap.error(f"--group không hợp lệ: {exc}")
+        if pattern.groups < 1:
+            ap.error("--group cần nhóm đầu tiên trong ngoặc chứa mã nguồn hoặc video")
+
+    def group_key(image: Path) -> str:
+        match = pattern.match(image.stem) if pattern else None
+        return (match.group(1) or image.stem).casefold() if match else image.stem.casefold()
+
     names = None
     if src in BUILTIN:
         y = resolve_builtin(src)
@@ -104,10 +124,11 @@ def main():
 
     if not a.keep_splits:
         imgs = splits["all"]
+        if not imgs:
+            ap.error("không tìm thấy ảnh nguồn")
         groups = defaultdict(list)
         for p in imgs:
-            m = re.match(a.group, p.stem) if a.group else None
-            groups[m.group(1) if m else p.stem].append(p)
+            groups[group_key(p)].append(p)
         keys = sorted(groups)
         random.Random(a.seed).shuffle(keys)
         n = len(keys)
@@ -117,37 +138,58 @@ def main():
         splits = {s: [p for k in ks for p in groups[k]] for s, ks in part.items()}
         print(f"{n} groups ({len(imgs)} images) -> " + ", ".join(f"{s} {len(v)}" for s, v in splits.items()))
 
+    if not splits.get("train") or not splits.get("val"):
+        ap.error("train và val phải có ảnh. Kiểm tra data.yaml hoặc tỷ lệ chia.")
+    seen = {}
+    source_splits = {}
+    for split, images in splits.items():
+        for image in images:
+            if pattern:
+                group = group_key(image)
+                previous = source_splits.setdefault(group, split)
+                if previous != split:
+                    ap.error(f"nhóm nguồn {group!r} có ảnh ở cả {previous} và {split}. "
+                             "Hãy sửa split gốc hoặc chia lại theo nhóm.")
+            key = image.stem.casefold()
+            if key in seen:
+                old_split, old_image = seen[key]
+                ap.error(f"tên ảnh bị trùng giữa {old_split}/{old_image.name} và {split}/{image.name}")
+            seen[key] = (split, image)
+
     out = LAB / "data" / name
-    if out.exists():
-        shutil.rmtree(out)
-    for s, ims in splits.items():
-        for p in ims:
-            dst = out / "images" / s / p.name
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            copy_image(p, dst, a.max_side)
-            lab = label_for(p)
-            ldst = out / "labels" / s / (p.stem + ".txt")
-            ldst.parent.mkdir(parents=True, exist_ok=True)
-            if lab is not None and lab.exists():
-                shutil.copy2(lab, ldst)
-            else:
-                ldst.write_text("")  # background image
-    if isinstance(names, list):
-        names = dict(enumerate(names))
+    if out.exists() or out.is_symlink():
+        ap.error(f"đã có {out}. Giữ dữ liệu hiện có và chọn --name khác.")
+    out.parent.mkdir(parents=True, exist_ok=True)
     cfg = {"path": str(out), "train": "images/train", "val": "images/val"}
     if splits.get("test"):
         cfg["test"] = "images/test"
-    cfg["names"] = names or {}
-    save_yaml(cfg, out / "data.yaml")
-    # leakage check: identical file names across splits
-    seen = {}
-    for s, ims in splits.items():
-        for p in ims:
-            if p.name in seen and seen[p.name] != s:
-                print(f"WARNING: {p.name} is in both {seen[p.name]} and {s}")
-            seen[p.name] = s
+    cfg["names"] = dict(enumerate(names)) if isinstance(names, list) else names or {}
+    with TemporaryDirectory(prefix="prepare-", dir=out.parent) as temp:
+        staged = Path(temp) / "dataset"
+        for split, images in splits.items():
+            for image in images:
+                dst = staged / "images" / split / image.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                copy_image(image, dst, a.max_side)
+                label = label_for(image)
+                label_dst = staged / "labels" / split / (image.stem + ".txt")
+                label_dst.parent.mkdir(parents=True, exist_ok=True)
+                if label is not None and label.exists():
+                    shutil.copy2(label, label_dst)
+                else:
+                    label_dst.write_text("", encoding="utf-8")
+        save_yaml(cfg, staged / "data.yaml")
+        if out.exists() or out.is_symlink():
+            ap.error(f"đã có {out}. Chọn --name khác.")
+        staged.rename(out)
+    print("prepared: " + ", ".join(f"{split} {len(images)} ảnh" for split, images in splits.items()))
+    if not cfg.get("test"):
+        print("Chưa có test. Chuẩn bị một tập test độc lập trước bước đánh giá cuối.")
     print(f"wrote {out / 'data.yaml'}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc

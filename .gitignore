@@ -1,6 +1,24 @@
-data/
-runs/**/weights/
-runs/_val/
+/data/
+
+# Chỉ theo dõi tệp hồ sơ trong runs/. Ảnh lỗi được chọn lưu vào figures/.
+/runs/**/*
+!/runs/**/
+!/runs/**/results.csv
+!/runs/**/training.log
+!/runs/**/args.yaml
+!/runs/**/run.json
+!/runs/**/eval_val.json
+!/runs/**/eval_val_*.json
+!/runs/**/eval_test.json
+!/runs/**/threshold.json
+!/runs/**/threshold.png
+!/runs/**/results.png
+!/runs/**/n20_curves.png
+!/runs/val_bars.png
+!/runs/compare_*.json
+!/runs/TEST_LOG.txt
+/runs/**/weights/
+/runs/_val/
 *.pt
 *.onnx
 *.engine
@@ -8,3 +26,8 @@ runs/_val/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+*.pth
+*.ckpt
+*.safetensors
+.env
+/n20_submission.zip

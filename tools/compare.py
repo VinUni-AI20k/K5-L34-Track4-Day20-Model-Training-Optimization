@@ -5,7 +5,8 @@
 
 Runs are paired by their seed suffix (_s0, _s1, ...), so each seed of A meets the same seed of B: the same
 data order and the same initial head, so the difference is mostly the technique, not the luck of the draw.
-Reports the per-seed differences, their mean, a 95% bootstrap CI and an exact sign-flip permutation p-value.
+Reports per-seed differences, their mean and an exact sign-flip permutation p-value.
+With 2–4 pairs, it shows their min–max spread. With at least 5 pairs, it reports a 95% bootstrap CI.
 
 Read it honestly: with n seeds the smallest possible p is 2 / 2**n (n=3 -> 0.25!). Three seeds can show the
 direction and the spread; they cannot "prove" a small gain. p > 0.05 never means "the same".
@@ -44,18 +45,18 @@ def main():
     ap.add_argument("--a", required=True, help='baseline runs, glob, e.g. "runs/base_s*"')
     ap.add_argument("--b", required=True, help='technique runs, glob, e.g. "runs/wsd_s*"')
     ap.add_argument("--metric", default="map50_95", help="key path inside eval_<split>.json, e.g. map50 or acc")
-    ap.add_argument("--split", default="val")
+    ap.add_argument("--split", default="val", choices=["val"])
     ap.add_argument("--boot", type=int, default=10000)
     a = ap.parse_args()
 
-    A, B = collect(a.a, a.metric, a.split), collect(a.b, a.metric, a.split)
+    try:
+        A, B = collect(a.a, a.metric, a.split), collect(a.b, a.metric, a.split)
+    except (KeyError, TypeError, ValueError) as exc:
+        ap.error(f"Không đọc được metric {a.metric!r} từ eval_val.json: {exc}")
     seeds = sorted(set(A) & set(B))
-    if not seeds:
-        raise SystemExit("no paired seeds: name runs like base_s0, wsd_s0 and run tools/evaluate.py on each")
+    if len(seeds) < 2:
+        ap.error(f"Có {len(seeds)} seed ghép cặp, cần ít nhất 2. Đặt tên run như base_s0, wsd_s0 và đo val cho cả hai cấu hình.")
     d = np.array([B[s] - A[s] for s in seeds])
-    rng = np.random.default_rng(20261203)
-    boot = rng.choice(d, size=(a.boot, len(d)), replace=True).mean(1)
-    lo, hi = np.percentile(boot, [2.5, 97.5])
     flips = np.array(list(itertools.product([1, -1], repeat=len(d))))
     null = np.abs((flips * d).mean(1))
     p = float((null >= abs(d.mean()) - 1e-12).mean())
@@ -66,6 +67,11 @@ def main():
         lo, hi = float(d.min()), float(d.max())
         span = f"[min, max] of {len(d)} paired differences [{lo:+.4f}, {hi:+.4f}] (too few seeds for a CI)"
     else:
+        if a.boot < 1:
+            ap.error("--boot phải là số nguyên dương.")
+        rng = np.random.default_rng(20261203)
+        boot = rng.choice(d, size=(a.boot, len(d)), replace=True).mean(1)
+        lo, hi = np.percentile(boot, [2.5, 97.5])
         span = f"95% bootstrap CI [{lo:+.4f}, {hi:+.4f}]"
     print(f"mean B-A {d.mean():+.4f}   {span}   sign-flip p = {p:.3f} "
           f"(smallest possible with n={len(d)}: {2 / 2 ** len(d):.3f})")
@@ -76,11 +82,16 @@ def main():
     else:
         verdict = "not enough evidence either way: the interval crosses 0 (this is NOT 'the same')"
     print("verdict:", verdict)
-    name = f"compare_{Path(a.a).name.rstrip('*').rstrip('_s')}_vs_{Path(a.b).name.rstrip('*').rstrip('_s')}"
+    left = Path(a.a).name.rstrip("*").removesuffix("_s")
+    right = Path(a.b).name.rstrip("*").removesuffix("_s")
+    metric = re.sub(r"[^\w.-]+", "_", a.metric)
+    name = f"compare_{left}_vs_{right}_{a.split}_{metric}.json"
+    bounds = [round(float(lo), 5), round(float(hi), 5)]
     write_json({"metric": a.metric, "split": a.split, "seeds": seeds, "a": [A[s] for s in seeds],
                 "b": [B[s] for s in seeds], "diff": d.round(5).tolist(), "mean": round(float(d.mean()), 5),
-                "ci95": [round(float(lo), 5), round(float(hi), 5)], "p_signflip": p, "verdict": verdict},
-               RUNS / f"{name}.json")
+                "min_max": bounds if len(d) < 5 else None, "ci95": bounds if len(d) >= 5 else None,
+                "p_signflip": p, "verdict": verdict}, RUNS / name)
+
 
 
 if __name__ == "__main__":

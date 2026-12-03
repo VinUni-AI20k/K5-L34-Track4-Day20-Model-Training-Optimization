@@ -12,13 +12,14 @@ from pathlib import Path
 
 src = Path(__file__).resolve().parent
 parts = sorted(p for p in src.glob("*.html"))
-data = {}
-s = src / "data" / "sample.jpg"
-if s.exists():
-    data["sample"] = "data:image/jpeg;base64," + base64.b64encode(s.read_bytes()).decode()
-d = src / "data" / "demo.json"
-if d.exists():
-    data["demo"] = json.loads(d.read_text(encoding="utf-8"))
+sample = src / "data" / "sample.jpg"
+demo = src / "data" / "demo.json"
+if not sample.is_file() or not demo.is_file():
+    raise SystemExit("Thiếu dữ liệu guide/_src/data/. Tải đủ repo trước khi build guide.")
+data = {
+    "sample": "data:image/jpeg;base64," + base64.b64encode(sample.read_bytes()).decode(),
+    "demo": json.loads(demo.read_text(encoding="utf-8")),
+}
 inject = f"<script>window.N20={json.dumps(data, ensure_ascii=False)};</script>\n"
 html = ""
 for p in parts:
