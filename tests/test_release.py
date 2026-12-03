@@ -149,6 +149,21 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(result["recall"], 0.5)
         self.assertEqual(len((run.parent / "TEST_LOG.txt").read_text(encoding="utf-8").splitlines()), 1)
 
+    def test_prepare_raw_yolo_requires_class_names_before_writing(self):
+        source = self.root / "raw YOLO"
+        images = source / "images"
+        images.mkdir(parents=True)
+        for index in range(5):
+            Image.new("RGB", (32, 32)).save(images / f"{index}.jpg")
+        with self.assertRaisesRegex(SystemExit, "classes.txt"):
+            self.cli(prepare_data, ["--source", source, "--name", "prepared"], LAB=self.root)
+        self.assertFalse((self.root / "data" / "prepared").exists())
+
+        (source / "classes.txt").write_text("object\nsecond\n", encoding="utf-8")
+        self.cli(prepare_data, ["--source", source, "--name", "prepared"], LAB=self.root)
+        config = yaml.safe_load((self.root / "data" / "prepared" / "data.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(config["names"], {0: "object", 1: "second"})
+
     def test_kept_splits_reject_a_shared_video_group(self):
         y = self.dataset()
         for i, split in enumerate(("train", "val", "test")):
@@ -158,7 +173,7 @@ class ReleaseTests(unittest.TestCase):
             self.cli(prepare_data, ["--source", y, "--keep-splits", "--group", r"^(.+?)_f\d+$"], LAB=self.root)
         self.assertFalse((self.root / "data").exists())
 
-    def test_train_reuse_requires_the_same_arguments_and_data_manifest(self):
+    def test_train_reuse_requires_same_arguments_and_dataset_contents(self):
         y = self.dataset()
         runs = self.root / "runs"
         run = runs / "base_s0"
@@ -180,6 +195,22 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             with self.assertRaises(SystemExit):
                 self.cli(train, [*args[:-1], "epochs=12"], **overrides)
+            label = y.parent / "labels/train/train.txt"
+            original_label = label.read_bytes()
+            label.write_bytes(original_label.replace(b"0.25", b"0.35", 1))
+            with self.assertRaises(SystemExit):
+                self.cli(train, args, **overrides)
+            label.write_bytes(original_label)
+            self.assertIn("Dùng lại", self.cli(train, args, **overrides)[1])
+
+            image = y.parent / "images/val/val.jpg"
+            original_image = image.read_bytes()
+            Image.new("RGB", (40, 32), (210, 30, 20)).save(image)
+            with self.assertRaises(SystemExit):
+                self.cli(train, args, **overrides)
+            image.write_bytes(original_image)
+            self.assertIn("Dùng lại", self.cli(train, args, **overrides)[1])
+
             y.write_text(y.read_text(encoding="utf-8") + "# updated manifest\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 self.cli(train, args, **overrides)
@@ -342,6 +373,23 @@ class ReleaseTests(unittest.TestCase):
         result.write_text(json.dumps(dict(scores, threshold=0.5)), encoding="utf-8")
         log.write_text("2026-12-03 12:00:00\tmix_s0\tthreshold=0.5\n", encoding="utf-8")
         self.assertEqual(self.cli(verify, [], ROOT=self.root)[0], 0)
+
+    def test_valid_test_result_does_not_hide_other_invalid_test_files(self):
+        self.complete_submission()
+        runs = self.root / "runs"
+        copied = runs / "mix_s1" / "eval_test.json"
+        copied.write_text('{"run":"base_s1","acc":0.7}', encoding="utf-8")
+        status, output = self.cli(verify, [], ROOT=self.root)
+        self.assertEqual(status, 1, output)
+        self.assertIn("mix_s1", output)
+
+        copied.unlink()
+        extra = runs / "old_s2"
+        extra.mkdir()
+        (extra / "eval_test.json").write_text("{}", encoding="utf-8")
+        status, output = self.cli(verify, [], ROOT=self.root)
+        self.assertEqual(status, 1, output)
+        self.assertIn("old_s2", output)
 
     def test_checker_rejects_copied_test_result_with_another_run(self):
         self.complete_submission()

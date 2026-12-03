@@ -167,14 +167,17 @@ def main() -> int:
         fails.append(f"mục Test cần ghi số lượt theo log, ví dụ «{n_test} lần»")
     elif n_test > 1:
         infos.append("test chạy nhiều lần; ghi lý do và mọi thay đổi để Coach đối chiếu rubric")
-    if winner:
-        final_runs = [run for config, run in valid_runs if config == winner[1] and has_scores(run / "eval_test.json")]
-        if not final_runs:
-            fails.append("thiếu eval_test.json có số đo test của cấu hình chốt")
-        elif log:
-            errors = [check_test_evidence(run, log) for run in final_runs]
-            if None not in errors:
-                fails.extend(errors)
+    test_runs = set()
+    for path in sorted(rdir.glob("*/eval_test.json")):
+        run = path.parent
+        if not has_scores(path):
+            fails.append(f"{run.name}: eval_test.json thiếu số đo test")
+            continue
+        test_runs.add(run)
+        if log and (error := check_test_evidence(run, log)):
+            fails.append(error)
+    if winner and not any(config == winner[1] and run in test_runs for config, run in valid_runs):
+        fails.append("thiếu eval_test.json có số đo test của cấu hình chốt")
 
     if "![" not in text:
         infos.append("thêm hình đường cong và ảnh lỗi vào REPORT")

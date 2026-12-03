@@ -55,7 +55,7 @@ Cấu hình chốt: <tên cấu hình>
 
 ## 9. Cách chạy lại
 
-> Lệnh đầy đủ từ repo sạch đến bảng ở mục 4, phiên bản (Python, torch, ultralytics), thiết bị.
+> Lệnh đầy đủ từ repo sạch đến bảng ở mục 4, phiên bản và thiết bị. Nếu dùng mã hoặc notebook tự viết, dẫn đường dẫn trong fork.
 
 ```bash
 pip install -r requirements.txt

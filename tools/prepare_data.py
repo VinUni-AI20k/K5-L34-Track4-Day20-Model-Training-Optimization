@@ -70,7 +70,7 @@ def copy_image(src: Path, dst: Path, max_side: int) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", required=True, help="coco8 | coco128 | data.yaml | folder with images/ + labels/")
+    ap.add_argument("--source", required=True, help="coco8 | coco128 | data.yaml | folder with images/, labels/ and classes.txt")
     ap.add_argument("--name", help="output name under data/ (default: from source)")
     ap.add_argument("--split", nargs=3, type=float, default=[0.6, 0.2, 0.2], metavar=("TRAIN", "VAL", "TEST"))
     ap.add_argument("--group", help="regex on the file stem; group(1) = source id (video, session). Keeps groups whole")
@@ -120,7 +120,8 @@ def main():
         root = Path(src)
         splits = {"all": images_in(root / "images" if (root / "images").exists() else root)}
         cls = root / "classes.txt"
-        names = cls.read_text().split() if cls.exists() else None
+        if not cls.is_file() or not (names := cls.read_text(encoding="utf-8-sig").split()):
+            raise SystemExit(f"{root}: cần classes.txt có tên lớp theo thứ tự class ID, bắt đầu từ 0.")
 
     if not a.keep_splits:
         imgs = splits["all"]

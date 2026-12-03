@@ -10,45 +10,12 @@ Trên test, precision và recall dùng ngưỡng đã khóa. mAP dùng toàn b�
 from __future__ import annotations
 
 import argparse
-import glob
-import hashlib
-import os
 import time
 from pathlib import Path
 
 import numpy as np
 
-from common import RUNS, default_device, env_info, file_digest, load_yaml, read_json, write_json
-
-
-def split_digest(yaml_path: Path, split: str) -> str:
-    """Hash the manifest and each image and YOLO label used for this split."""
-    from ultralytics.data.utils import IMG_FORMATS, check_det_dataset, img2label_paths
-
-    sources = check_det_dataset(yaml_path, split=split)[split]
-    paths = []
-    for source in sources if isinstance(sources, list) else [sources]:
-        path = Path(source)
-        if path.is_dir():
-            paths.extend(glob.iglob(str(Path(glob.escape(path)) / "**" / "*.*"), recursive=True))
-        elif path.suffix[1:].lower() in IMG_FORMATS:
-            paths.append(str(path))
-        else:
-            for line in path.read_text(encoding="utf-8").strip().splitlines():
-                paths.append(str(path.parent / line[2:]) if line.startswith("./") else line)
-    images = sorted(path.replace("/", os.sep) for path in paths if path.rpartition(".")[-1].lower() in IMG_FORMATS)
-    if not images:
-        raise ValueError(f"{yaml_path}: tập {split} không có ảnh để đánh giá.")
-
-    digest = hashlib.sha256(file_digest(yaml_path).encode("ascii"))
-    for image, label in zip(images, img2label_paths(images)):
-        for path in (Path(image), Path(label)):
-            checksum = file_digest(path) if path.is_file() else "-"
-            digest.update(os.fsencode(path))
-            digest.update(b"\0")
-            digest.update(checksum.encode("ascii"))
-            digest.update(b"\0")
-    return digest.hexdigest()
+from common import RUNS, default_device, env_info, file_digest, load_yaml, read_json, split_digest, write_json
 
 
 def metrics_dict(m, threshold: float | None = None) -> dict:

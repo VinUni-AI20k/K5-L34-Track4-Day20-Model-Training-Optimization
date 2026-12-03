@@ -1,7 +1,7 @@
 # Lab N20 · Train tốt hơn, chứng minh trung thực
 
-**Đề bài, cả lab chỉ có một câu:** lấy một model nhỏ và **một** bộ dữ liệu, dùng **ít nhất 3 kỹ thuật training**
-để nó tốt hơn trên val, và **chứng minh** điều đó bằng một phép so sánh công bằng.
+Chọn một model nhỏ và một bộ dữ liệu. Thử **ít nhất 3 kỹ thuật training** rồi so sánh công bằng trên val
+để xem kỹ thuật nào cải thiện kết quả và mức cải thiện ổn định đến đâu.
 
 **Model và dataset là tuỳ chọn: dùng của riêng bạn.** Bài toán (detection, classification, segmentation, pose…),
 framework, kỹ thuật, thứ tự thử: **bạn chọn.** Một dataset, một val, một test. Không có điểm sàn cho mAP. Điểm nằm ở
@@ -56,7 +56,7 @@ Không dùng Ultralytics thì `train.py` / `evaluate.py` không áp dụng, như
 
 | Công cụ | Với model / dataset của bạn |
 |---|---|
-| `prepare_data.py` | chạy được trên mọi thư mục `images/` + `labels/` (nhãn YOLO); classification: tự chia theo thư mục lớp |
+| `prepare_data.py` | dùng YAML YOLO hoặc thư mục có `images/`, `labels/` và `classes.txt`. Bài phân loại dùng thư mục lớp. |
 | `compare.py` | chỉ cần mỗi run có `runs/<tên>_s<seed>/eval_val.json` theo dạng tối thiểu bên dưới |
 | `calibrate.py` | cần thêm đường precision / recall theo ngưỡng trong `eval_val.json` (khoá `curves`); không có thì tự vẽ |
 | `verify.py` | kiểm REPORT, log từng run, seed ghép cặp và bằng chứng test theo [hướng dẫn nộp](SUBMISSION.md) |
@@ -72,6 +72,9 @@ và `compare.py` mặc định dùng `map50_95`. Với bài phân loại N18, gi
 (`train/<lớp>/`, `val/<lớp>/`, `test/<lớp>/`) và dùng quy trình train/đo của framework bạn chọn. Xem định dạng
 log và JSON ở [hướng dẫn nộp](SUBMISSION.md#hồ-sơ-trên-fork).
 
+Nếu nguồn YOLO chỉ có thư mục ảnh và nhãn, tạo `classes.txt` ở cạnh `images/` và `labels/`.
+Ghi mỗi tên lớp một dòng theo thứ tự class ID từ 0. Nếu tên lớp có khoảng trắng, khai báo `names` trong `data.yaml`.
+
 ### Dùng dữ liệu N18 định dạng YOLO
 
 Ví dụ này dành cho dữ liệu phát hiện vật thể có nhãn YOLO. Thay đường dẫn mẫu bằng đường dẫn đến YAML N18.
@@ -81,7 +84,7 @@ Dùng `--keep-splits` khi N18 đã có đủ train, val và test.
 python tools/prepare_data.py --source "path/to/n18/data.yaml" --name n18 --keep-splits
 ```
 
-Từ đây, thay `data/construction-ppe/data.yaml` bằng `data/n18/data.yaml` trong mọi lệnh train và đánh giá bên dưới.
+Sau lệnh trên, bỏ qua lệnh chuẩn bị `construction-ppe` ở Bước 1. Dùng `data/n18/data.yaml` trong các lệnh train và đánh giá từ Bước 1 trở đi.
 Nếu chưa có đủ ba tập, bỏ `--keep-splits` để chia lại. Với khung hình cùng video, thêm
 `--group "^(.+?)_f\d+$"` nếu tên có dạng `clip01_f003`. Điều chỉnh biểu thức theo tên ảnh thực tế.
 
@@ -117,7 +120,7 @@ python tools/train.py --name wsd_s1 --schedule wsd --decay 0.2 data=data/constru
 python tools/evaluate.py runs/wsd_s1 --data data/construction-ppe/data.yaml
 python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric map50_95
 python tools/compare.py --a "runs/base_s*" --b "runs/wsd_s*" --metric recall
-python tools/plots.py runs/base_s0 runs/base_s1 runs/wsd_s0 runs/wsd_s1 --bars
+python tools/plots.py runs/base_s0 runs/base_s1 runs/wsd_s0 runs/wsd_s1 --bars --out runs/val_bars.png
 python tools/calibrate.py runs/wsd_s0                                   # F1; hoặc --rule recall --target 0.6
 python tools/evaluate.py runs/wsd_s0 --data data/construction-ppe/data.yaml --split test --final --reuse
 # Điền REPORT.md trước khi chạy lệnh kiểm.
@@ -225,6 +228,8 @@ Một epoch trên 600 ảnh, `yolo26n`: khoảng **0.4 phút ở `imgsz=416` và
   Nếu chạy lại ô với `--reuse` và đầu vào khớp, script dùng kết quả đã lưu. Trong REPORT, ghi số lượt theo log.
 - **License.** Ultralytics và AlbumentationsX là AGPL-3.0: dùng cho lab thì được; đưa vào sản phẩm đóng thì phải
   xem license. Ghi license dữ liệu trong REPORT.
+- **Chạy lại sau khi sửa dữ liệu.** `train.py --reuse` chỉ dùng lại run khi ảnh, nhãn và YAML của train/val vẫn khớp.
+  Nếu sửa dữ liệu hoặc dùng run từ phiên bản trước chưa có dấu vân tay của hai tập, lưu hồ sơ cũ và đặt tên run mới.
 - **Không nộp `.pt`, không nộp dataset.** `.gitignore` đã chặn sẵn `data/`, `*.pt`, `runs/**/weights/`.
 
 ## Cấu trúc
@@ -238,3 +243,9 @@ assets/                   hình cho README
 data/                     tập dữ liệu cục bộ
 runs/                     giữ báo cáo và log cần nộp theo SUBMISSION.md
 ```
+
+## Góp ý bài lab (30 giây)
+
+[Mở form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform).
+Nếu học L3, chọn **L3 · Day20** và ghi **Track 4 · Model Training Optimization** trong nội dung.
+Nếu form chưa có mục **L4 · Day20**, gửi góp ý qua kênh lớp do Coach thông báo.

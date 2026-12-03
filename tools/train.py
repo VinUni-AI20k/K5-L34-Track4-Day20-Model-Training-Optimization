@@ -22,7 +22,7 @@ from pathlib import Path
 import time
 import types
 
-from common import RUNS, default_device, env_info, file_digest, read_json, write_json
+from common import RUNS, default_device, env_info, file_digest, read_json, split_digest, write_json
 
 
 def parse_kv(items: list[str]) -> dict:
@@ -98,16 +98,25 @@ def main():
     model_path = kv.pop("model")
     data = kv.get("data")
     data_file = Path(data) if isinstance(data, str) else None
+    if data_file is not None and data_file.is_file():
+        try:
+            # The best checkpoint depends on both the training data and validation scores.
+            data_splits = {split: split_digest(data_file.resolve(), split) for split in ("train", "val")}
+        except (OSError, ValueError) as exc:
+            ap.error(str(exc))
+    else:
+        data_splits = None
     record = {"name": a.name, "model": model_path, "schedule": a.schedule, "decay": a.decay,
               "lpft": a.lpft, "args": dict(kv),
-              "data_sha256": file_digest(data_file) if data_file and data_file.is_file() else None}
+              "data_sha256": file_digest(data_file) if data_splits else None,
+              "data_splits_sha256": data_splits}
     if a.lpft:
         record.update(freeze_layers=a.freeze_layers, ft_lr_mult=a.ft_lr_mult)
 
     directory = RUNS / a.name
     run_json = directory / "run.json"
     if directory.exists() or directory.is_symlink():
-        if a.reuse and all(path.is_file() for path in (
+        if a.reuse and data_splits and all(path.is_file() for path in (
             run_json, directory / "weights" / "best.pt", directory / "results.csv"
         )):
             try:
@@ -117,7 +126,7 @@ def main():
             if isinstance(saved, dict) and all(key in saved and saved[key] == value for key, value in record.items()):
                 print(f"Dùng lại run đã hoàn tất ở {directory}.")
                 return
-        ap.error(f"{directory} đã tồn tại, chưa hoàn tất hoặc có cấu hình khác. Giữ log cũ và dùng --name mới.")
+        ap.error(f"{directory} đã tồn tại. Chỉ dùng lại run đã hoàn tất với cùng dữ liệu và cấu hình. Giữ log cũ và dùng --name mới.")
     if a.lpft and (RUNS / (a.name + "_stage1")).exists():
         ap.error("đã có log giai đoạn 1 của LP-FT. Giữ log cũ và dùng --name mới.")
 

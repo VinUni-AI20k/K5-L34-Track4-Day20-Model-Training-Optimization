@@ -742,7 +742,7 @@ $ cat runs/TEST_LOG.txt
 <section class="board" id="checklist" data-sec="s8" data-group="5 · Nộp" data-title="Checklist nộp bài" style="--c:var(--s8);--ct:var(--s8t)">
   <style>#checklist .wrap{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0}</style>
   <div class="head"><div><div class="kick"><b>19</b>Nộp</div><h2>Trước khi nộp</h2>
-    <p class="lede">Chạy <code>python verify.py</code>, kiểm các tệp đã stage, rồi gửi URL trang chính của fork Public. Xem <a href="../SUBMISSION.md">hướng dẫn nộp</a>.</p></div>
+    <p class="lede">Chạy <code>python verify.py</code>, thêm mã tự viết nếu có, kiểm các tệp đã stage rồi gửi URL trang chính của fork Public. Xem <a href="../SUBMISSION.md">hướng dẫn nộp</a>.</p></div>
     <div class="grow"></div><div class="stat" style="text-align:right"><b id="ckN">0/0</b><span>đã xong</span></div></div>
   <div class="wrap"><div id="ckList"></div>
 <pre class="term">$ python verify.py
@@ -939,7 +939,7 @@ const TOOLS=[["prepare_data.py","chia train/val/test không rò rỉ"],["train.p
 (function(){const P=$("#byoPick");let k=store.get("byo","def");
   const TAG={y:["y","dùng nguyên"],p:["p","một phần"],n:["n","tự thay"]};
   function render(){$$("button",P).forEach(b=>b.classList.toggle("on",b.dataset.k===k));const c=BYO.find(x=>x.k===k);
-    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===4?" (cần đường P/R theo ngưỡng; tự vẽ cũng được)":""}${c.u[i]==="p"&&i===0?" (nhãn YOLO; classification: tự chia theo thư mục lớp)":""}</span>`).join("")+`</div>`;
+    $("#byoTools").innerHTML=`<span class="lbl">tools/ với lựa chọn này</span><div class="tool">`+TOOLS.map(([n,d],i)=>`<code>${n}</code><span><span class="use ${TAG[c.u[i]][0]}">${TAG[c.u[i]][1]}</span>${d}${c.u[i]==="p"&&i===4?" (cần đường P/R theo ngưỡng; tự vẽ cũng được)":""}${c.u[i]==="p"&&i===0?" (YOLO cần YAML hoặc classes.txt; bài phân loại dùng thư mục lớp)":""}</span>`).join("")+`</div>`;
     setTerm($("#byoCmd"),c.cmd)}
   BYO.forEach(c=>{const b=h(`<button type="button" data-k="${c.k}"><b>${c.t}</b><span>${c.s}</span></button>`);b.onclick=()=>{k=c.k;store.set("byo",k);render()};P.appendChild(b)});render()})();
 
@@ -949,7 +949,8 @@ const DSRC=[
 <span class="d"># Dùng data/n18/data.yaml cho mọi lệnh train và đánh giá.</span>`},
  {k:"ppe",t:"construction-ppe",s:"1,000 ảnh công trường · 12 lớp · CC BY 4.0",e:"⛑",cmd:`$ python tools/prepare_data.py --source construction-ppe
 <span class="d">1000 groups (1000 images) -&gt; train 600, val 200, test 200</span>`},
- {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo`},
+ {k:"grp",t:"Ảnh/video tự quay",s:"nhiều frame cùng nguồn → chia theo nhóm",e:"🎞",cmd:`<span class="d"># Thư mục nguồn có images/, labels/ và classes.txt theo thứ tự class ID.</span>
+$ python tools/prepare_data.py --source path/to/folder --group "^(.+?)_f\\d+$" --name myvideo`},
  {k:"own",t:"Dataset khác của bạn",s:"phân loại hoặc framework riêng",e:"📦",cmd:`<span class="d"># Phân loại: giữ thư mục train/&lt;lớp&gt;/, val/&lt;lớp&gt;/ và test/&lt;lớp&gt;/.</span>
 <span class="d"># Train và đo bằng framework của bạn. Xem định dạng kết quả trong SUBMISSION.md.</span>`},
 ];
