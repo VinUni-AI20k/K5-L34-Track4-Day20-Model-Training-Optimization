@@ -2,10 +2,10 @@
 
 ## Tên repo và kênh nộp
 
-Dùng fork **Public** theo [Bước 0](README.md#bước-0-tạo-fork-và-chuẩn-bị-máy). Thay `<Level>` bằng `L3` hoặc `L4` theo lớp. Viết tên không dấu và không có khoảng trắng.
+Dùng fork **Public** theo [Bước 0](README.md#bước-0-tạo-fork-và-chuẩn-bị-máy). Viết tên không dấu và không có khoảng trắng.
 
-- Cá nhân dùng `K5-<Level>-Track4-DAY20-HoVaTen-MSSV-ModelTrainingOptimization`.
-- Nếu lớp giao làm nhóm, nhóm trưởng tạo fork `K5-<Level>-Track4-DAY20-TenNhom-ModelTrainingOptimization`. Tạo `TEAM.md` ở gốc fork và ghi họ tên, MSSV, tài khoản GitHub và phần việc của từng thành viên.
+- Cá nhân dùng `K5-L3-Track4-DAY20-HoVaTen-MSSV-ModelTrainingOptimization`.
+- Nếu lớp giao làm nhóm, nhóm trưởng tạo fork `K5-L3-Track4-DAY20-TenNhom-ModelTrainingOptimization`. Tạo `TEAM.md` ở gốc fork và ghi họ tên, MSSV, tài khoản GitHub và phần việc của từng thành viên.
 
 Nộp URL trang chính của fork vào mục Day 20 Track 4 trên kênh Coach thông báo. Nếu lớp yêu cầu từng thành viên gửi link, mỗi người gửi URL của cùng fork nhóm. Hạn mặc định là **23:59 giờ Việt Nam cùng ngày lab**, theo thông báo của lớp nếu có thay đổi.
 

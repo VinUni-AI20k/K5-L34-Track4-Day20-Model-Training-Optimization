@@ -18,7 +18,7 @@ việc bạn chẩn đoán đúng, thay đổi có lý do, và đo trung thực,
 ## Bước 0. Tạo fork và chuẩn bị máy
 
 1. Đăng nhập GitHub, mở [repo đề](https://github.com/VinUni-AI20k/K5-L34-Track4-Day20-Model-Training-Optimization) và bấm **Fork**.
-2. Đặt tên theo [mẫu cá nhân hoặc nhóm](SUBMISSION.md#tên-repo-và-kênh-nộp), chọn **Create fork**, rồi kiểm tra fork hiện **Public**.
+2. Đặt tên fork theo [mẫu nộp bài L3](SUBMISSION.md#tên-repo-và-kênh-nộp), chọn **Create fork**, rồi kiểm tra fork hiện **Public**.
 3. Trên fork, chọn **Code → HTTPS** và clone URL đó. Chạy `git clone <URL-HTTPS-của-fork>` rồi mở terminal ở thư mục vừa clone. Nếu dùng Colab, tải notebook của fork lên Colab và dán URL HTTPS của fork vào ô đầu.
 4. Trên máy local, tạo và kích hoạt môi trường ảo.
    - Windows PowerShell dùng `py -m venv .venv`, rồi `.\.venv\Scripts\Activate.ps1`. Nếu PowerShell chặn lệnh kích hoạt, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh dưới.
@@ -247,5 +247,4 @@ runs/                     giữ báo cáo và log cần nộp theo SUBMISSION.md
 ## Góp ý bài lab (30 giây)
 
 [Mở form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform).
-Nếu học L3, chọn **L3 · Day20** và ghi **Track 4 · Model Training Optimization** trong nội dung.
-Nếu form chưa có mục **L4 · Day20**, gửi góp ý qua kênh lớp do Coach thông báo.
+Chọn **L3 · Day20** và ghi **Track 4 · Model Training Optimization** trong nội dung.
